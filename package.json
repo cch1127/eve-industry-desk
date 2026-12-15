@@ -1,0 +1,58 @@
+{
+  "name": "eve-industry-desk",
+  "productName": "EVE Industry Desk",
+  "version": "1.2.0",
+  "description": "EVE Online industry calculator with five-hub pricing and EVE SSO pilot sync",
+  "main": "main.js",
+  "author": "EVE Industry Desk",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable --x64",
+    "build:installer": "electron-builder --win nsis --x64 --publish never",
+    "release": "electron-builder --win nsis --x64 --publish always"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "net.eveindustrydesk.app",
+    "productName": "EVE Industry Desk",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "icon.png"
+    ],
+    "win": {
+      "icon": "icon.ico"
+    },
+    "portable": {
+      "artifactName": "EVE Industry Desk.exe"
+    },
+    "nsis": {
+      "artifactName": "EVE-Industry-Desk-Setup.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "perMachine": false,
+      "shortcutName": "EVE Industry Desk",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  }
+}
