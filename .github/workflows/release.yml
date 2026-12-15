@@ -28,6 +28,16 @@ jobs:
           $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
           if ("v$v" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} does not match package.json version v$v" }
 
+      - name: Tag this version when run by hand
+        if: github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          git fetch --tags --quiet
+          if (git tag -l "v$v") { Write-Host "Tag v$v already exists" } else {
+            git tag "v$v"; git push origin "v$v"
+          }
+
       - run: npm install
 
       - name: Build and publish

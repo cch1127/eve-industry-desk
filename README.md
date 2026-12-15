@@ -2,32 +2,19 @@
 
 An EVE Online industry app for Windows. It prices manufacturing, reactions and invention at all five trade hubs (Jita, Amarr, Dodixie, Rens, Hek), and monitors all your characters through EVE SSO: skills, blueprints, assets, jobs, market orders, contracts, planetary industry and wallet.
 
-## Automatic updates through GitHub
+## Install
 
-Once the code is on GitHub, you install the app once and it keeps itself up to date.
+Download **EVE-Industry-Desk-Setup.exe** from the [latest release](../../releases/latest) and run it. Windows may say "Windows protected your PC" because the installer isn't signed: click **More info**, then **Run anyway**.
 
-1. **One-time setup:** install Git from https://git-scm.com/download/win, then double-click **setup-github.bat**. It opens github.com/new: make an **empty public** repository (no README), paste its URL back into the window, and the code uploads. Public matters: installed copies read updates from your repository's Releases without a password.
-2. **Publish a version:** double-click **release.bat** and type a new version number (for example 1.2.1). GitHub builds the installer on its own machines (the Actions tab shows progress, about 5 minutes) and publishes it under Releases.
-3. **Install once:** download **EVE-Industry-Desk-Setup.exe** from the Releases page and run it. From then on the app checks for updates at startup and every 4 hours, downloads them in the background, and shows "Restart to update" in the header. Closing the app also installs a downloaded update. You can check by hand from the Build tab's sidebar ("Check for updates").
+The app updates itself: it checks for new versions at startup and every 4 hours, downloads them in the background and shows **Restart to update** in the header (closing the app also installs a waiting update). The Build tab's side panel has **Check for updates**.
 
-To ship a change later: edit the files (or let Claude update them), then run release.bat again.
+## Publishing a new version
 
-## Install or update (recommended)
+Raise `version` in `package.json` and push to `main`, then run the **Release** workflow from the Actions tab (or push a tag such as `v1.2.1`). GitHub builds the installer and publishes the release; installed copies pick it up automatically.
 
-1. Install **Node.js LTS** from https://nodejs.org (one time).
-2. Double-click **install-or-update.bat**.
-   - The first run downloads the build tools (about 150 MB) into `node_modules`.
-   - It builds the installer, closes the app if it's running, installs it silently and starts it.
-   - You get Start menu and desktop shortcuts. The app installs to `%LOCALAPPDATA%\Programs\eve-industry-desk`.
-3. Whenever the source files change, run **install-or-update.bat** again. Your pilots, saved jobs and settings are kept.
+## Running from source
 
-Windows may say "Windows protected your PC" for an unsigned installer: click **More info**, then **Run anyway**.
-
-### Other scripts
-
-- **build.bat** builds a single portable `EVE Industry Desk.exe` in `release` (no install).
-- **build-installer.bat** builds the portable exe and `EVE Industry Desk Setup.exe` without installing.
-- **run-dev.bat** runs the app straight from these files, for quick edits.
+Needs Node.js LTS. `npm install`, then `npm start` to run, or `npm run build:installer` to build the installer into `release/`.
 
 ## Tabs
 
@@ -86,6 +73,7 @@ Paste the Client ID into the Pilot tab. To build it in so nobody has to paste it
 | `main.js` | Window, networking, EVE login window, static data download, notifications, tray |
 | `preload.js` | Safe bridge between the window and disk/network |
 | `package.json` | App name, version, build and installer settings |
+| `.github/workflows/release.yml` | Builds the installer and publishes releases |
 | `icon.ico`, `icon.png` | App icon |
 
 ## Where data lives
