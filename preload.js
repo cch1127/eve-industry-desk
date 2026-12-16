@@ -29,6 +29,7 @@ contextBridge.exposeInMainWorld('desk', {
   updateState: () => ipcRenderer.invoke('update-state'),
   updateCheck: () => ipcRenderer.invoke('update-check'),
   updateInstall: () => ipcRenderer.invoke('update-install'),
+  uninstallWipe: () => ipcRenderer.invoke('uninstall-wipe'),
   onUpdate: cb => ipcRenderer.on('update', (_e, st) => cb(st)),
   notify: (title, body) => ipcRenderer.invoke('notify', { title, body }),
   setTray: on => ipcRenderer.invoke('set-tray', on),

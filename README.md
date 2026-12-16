@@ -8,6 +8,12 @@ Download **EVE-Industry-Desk-Setup.exe** from the [latest release](../../release
 
 The app updates itself: it checks for new versions at startup and every 4 hours, downloads them in the background and shows **Restart to update** in the header (closing the app also installs a waiting update). The Build tab's side panel has **Check for updates**.
 
+## Uninstall
+
+Uninstall from Windows (Settings > Apps), or use **Pilot > Uninstall > Uninstall and delete everything** in the app. Either way, everything the app stored on your PC is deleted: pilots and login tokens, settings, saved jobs, cached data and logs. Updates never delete anything.
+
+See [CHANGELOG.md](CHANGELOG.md) for patch notes.
+
 ## Running from source
 
 Needs Node.js LTS. `npm install`, then `npm start` to run, or `npm run build:installer` to build the installer into `release/`.
@@ -47,7 +53,7 @@ Needs Node.js LTS. `npm install`, then `npm start` to run, or `npm run build:ins
 
 ## Where data lives
 
-`%USERPROFILE%\.eve-industry-desk` holds cached static data, prices, saved jobs, the plan, settings, login tokens and `app.log`. Delete that folder to reset the app. Uninstalling keeps it.
+`%USERPROFILE%\.eve-industry-desk` holds cached static data, prices, saved jobs, the plan, settings, login tokens and `app.log`. Delete that folder to reset the app. Uninstalling deletes it.
 
 ## Data sources
 

@@ -1,7 +1,7 @@
 {
   "name": "eve-industry-desk",
   "productName": "EVE Industry Desk",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "EVE Online industry calculator with five-hub pricing and EVE SSO pilot sync",
   "main": "main.js",
   "author": "EVE Industry Desk",
@@ -43,7 +43,8 @@
       "perMachine": false,
       "shortcutName": "EVE Industry Desk",
       "runAfterFinish": true,
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": true,
+      "include": "build/installer.nsh"
     },
     "publish": [
       {

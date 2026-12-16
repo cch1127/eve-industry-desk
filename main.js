@@ -255,6 +255,21 @@ function setupUpdates() {
   setTimeout(check, 8000); setInterval(check, 4 * 3600 * 1000);
 }
 ipcMain.handle('app-version', () => app.getVersion());
+// Uninstall and wipe: delete everything the app stored, then run the Windows uninstaller (installed copy) and quit.
+ipcMain.handle('uninstall-wipe', async () => {
+  const os = require('os'), fsSync = require('fs'), { spawn } = require('child_process');
+  const dirs = [path.join(os.homedir(), '.eve-industry-desk'), app.getPath('userData'), path.join(process.env.LOCALAPPDATA || '', 'eve-industry-desk-updater')];
+  for (const d of dirs) { try { await fs.rm(d, { recursive: true, force: true, maxRetries: 3 }); } catch (e) {} }
+  const un = path.join(path.dirname(process.execPath), 'Uninstall EVE Industry Desk.exe');
+  const installed = app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR && fsSync.existsSync(un);
+  if (installed) {
+    // wait a moment so this window has closed before the uninstaller starts
+    spawn('cmd.exe', ['/c', 'ping -n 3 127.0.0.1 >nul & start "" "' + un + '" /S'], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+  }
+  app.isQuitting = true; if (tray) { tray.destroy(); tray = null; }
+  setTimeout(() => app.exit(0), 300);
+  return { installed };
+});
 ipcMain.handle('update-state', () => updateState);
 ipcMain.handle('update-check', async () => { if (!updater) return { state: 'unsupported' }; try { await updater.checkForUpdates(); } catch (e) { sendUpdate('error', { message: String(e.message || e) }); } return updateState; });
 ipcMain.handle('update-install', () => { if (updater && updateState.state === 'ready') { app.isQuitting = true; updater.quitAndInstall(true, true); } return true; });

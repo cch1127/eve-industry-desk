@@ -95,7 +95,8 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
     <div id="saved"><p class="dim" style="font-size:13px">Save a job to keep it here.</p></div>
     <h3>Data</h3>
     <p class="dim" style="font-size:12.5px" id="dataInfo">—</p>
-    <p class="dim" style="font-size:12.5px;margin:10px 0 6px" id="verInfo"></p>
+    <p class="dim" style="font-size:12.5px;margin:10px 0 2px" id="verInfo"></p>
+    <p style="font-size:12.5px;margin:0 0 8px"><a href="#" id="whatsNew">What's new</a></p>
     <button class="ghost" id="updCheck" style="width:100%;font-size:13px;margin-bottom:8px">Check for updates</button>
     <button class="ghost" id="resde" style="width:100%;font-size:13px">Re-download static data</button>
   </aside>
@@ -785,6 +786,13 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
         <input id="bpFilter" placeholder="Filter…" style="max-width:220px"></div>
       <div class="scroll"><table id="bps"><thead><tr><th data-s="n" tabindex="0">Blueprint</th><th data-s="own" tabindex="0" id="bpOwnerTh" hidden>Pilot</th><th data-s="kind" tabindex="0">Type</th><th class="num" data-s="me" tabindex="0">ME</th><th class="num" data-s="te" tabindex="0">TE</th><th class="num" data-s="runs" tabindex="0">Runs</th><th></th></tr></thead><tbody><tr><td colspan="6" class="dim">—</td></tr></tbody></table></div>
     </section>
+    <section class="card" id="wipeCard">
+      <h2 style="font-size:22px">Uninstall</h2>
+      <p class="dim" style="margin:8px 0 14px">Removes EVE Industry Desk from this PC and deletes everything it stored: every pilot and login token, settings, saved jobs, plans, alerts and webhooks, cached prices and static data, and logs. This can't be undone. Your EVE characters themselves aren't affected; to fully revoke access, also remove the app at <a href="https://community.eveonline.com/support/third-party-applications/" target="_blank" rel="noopener">EVE third-party applications</a>.</p>
+      <button id="wipeBtn" class="danger">Uninstall and delete everything</button>
+      <button id="wipeCancel" class="ghost" hidden>Cancel</button>
+      <span class="dim" id="wipeMsg" style="margin-left:10px;font-size:13px"></span>
+    </section>
   </main>
 </div>
 </div>
@@ -808,7 +816,7 @@ header h1 b{color:var(--teal);font-weight:700}
 #rail .grp button[aria-selected=true]::before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:3px;background:var(--teal);box-shadow:0 0 10px var(--teal)}
 #rail .grp button[aria-selected=true] svg{color:var(--teal)}
 #rail .railfoot{margin-top:auto;padding:10px 4px 0}
-header .thl{margin:0;white-space:nowrap}#updPill{white-space:nowrap;font-size:13px;padding:6px 12px;flex:none}#updPill.ready{background:color-mix(in srgb,var(--pos) 25%,var(--panel));border-color:var(--pos)}header .thsel{width:auto;font-size:13px;padding:6px 8px;flex:none}@media(max-width:1000px){header .thl{display:none}}
+header .thl{margin:0;white-space:nowrap}#updPill{white-space:nowrap;font-size:13px;padding:6px 12px;flex:none}button.danger{background:color-mix(in srgb,var(--neg) 22%,var(--panel))!important;border:1px solid color-mix(in srgb,var(--neg) 60%,transparent)!important}button.danger:hover{background:color-mix(in srgb,var(--neg) 35%,var(--panel))!important;box-shadow:0 0 14px color-mix(in srgb,var(--neg) 25%,transparent)!important}#updPill.ready{background:color-mix(in srgb,var(--pos) 25%,var(--panel));border-color:var(--pos)}header .thsel{width:auto;font-size:13px;padding:6px 8px;flex:none}@media(max-width:1000px){header .thl{display:none}}
 #rail .themeRow{display:flex;gap:6px}
 #rail .themeRow select{font-size:13px;padding:6px 8px}
 #railMini{padding:0 8px;flex:none}#railMini svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
@@ -2978,6 +2986,7 @@ async function start(){
     logReady=true;flushLog();log('info','Data folder: '+DIR);
     S.settings=Object.assign({saved:[],form:{}},await readJ('settings.json',{}));
     if(S.settings.theme){applyTheme(S.settings.theme);$('themeSel').value=document.documentElement.dataset.theme}if(S.settings.railMini)$('shell').classList.add('mini');
+    {const v=window.desk?.info?.version;if(v&&S.settings.lastVer&&S.settings.lastVer!==v){log('info','Updated to '+v);setTimeout(()=>status('Updated to '+v+'. See "What\'s new" on the Build tab\'s side panel.'),1500)}if(v&&S.settings.lastVer!==v){S.settings.lastVer=v;saveSettings()}}
     loadAlerts();renderDests();KM=await readJ('killmails.json',{});if(S.settings.fuelDays)$('fuelDays').value=S.settings.fuelDays;NW=await readJ('networth.json',{hist:[]});
     applyForm(S.settings.form);renderSaved();
     await loadSDE(false);
@@ -3011,6 +3020,13 @@ async function main(){
     if(st.state==='ready'&&!showUpd.told){showUpd.told=1;log('info','Update '+st.version+' downloaded; it installs when you restart or close the app')}
     if(st.state==='error')log('warn','Update check failed: '+(st.message||''))};
   $('verInfo').textContent='Version '+ver;
+  const notesURL='https://github.com/cch1127/eve-industry-desk/releases/tag/v'+ver;
+  $('whatsNew').onclick=e=>{e.preventDefault();D.openExternal(notesURL)};
+  $('wipeBtn').onclick=async()=>{const b=$('wipeBtn');
+    if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Click again to delete everything and uninstall';$('wipeCancel').hidden=false;$('wipeMsg').textContent='Last chance: this deletes all pilots, tokens and settings.';return}
+    b.disabled=true;$('wipeCancel').hidden=true;$('wipeMsg').textContent='Deleting everything…';
+    try{const r=await raw.uninstallWipe();$('wipeMsg').textContent=r&&r.installed?'Uninstalling…':'Data deleted. Delete the app file to finish.'}catch(e){$('wipeMsg').textContent='Could not finish: '+e.message;b.disabled=false}};
+  $('wipeCancel').onclick=()=>{const b=$('wipeBtn');delete b.dataset.arm;b.textContent='Uninstall and delete everything';$('wipeCancel').hidden=true;$('wipeMsg').textContent=''};
   raw.onUpdate?.(showUpd);raw.updateState?.().then(showUpd).catch(()=>{});
   $('updPill').onclick=()=>raw.updateInstall?.();
   $('updCheck').onclick=async()=>{if(!raw.updateCheck){showUpd({state:'unsupported'});return}$('updCheck').disabled=true;try{showUpd(await raw.updateCheck())}catch(e){showUpd({state:'error',message:e.message})}finally{$('updCheck').disabled=false}};
