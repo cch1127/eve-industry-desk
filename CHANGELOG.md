@@ -1,5 +1,10 @@
 # Patch notes
 
+## 1.1.5
+
+- Pasted lists understand names ending in a number
+- Amounts can be typed as 50, x 50 or x50
+
 ## 1.1.4
 
 - Timeline: each pilot has its own coloured name tag
