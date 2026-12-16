@@ -38,6 +38,16 @@ jobs:
             git tag "v$v"; git push origin "v$v"
           }
 
+      - name: Create the release (empty) so the uploads all go into one
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          gh release view "v$v" *> $null
+          if ($LASTEXITCODE -ne 0) { gh release create "v$v" --title "$v" --notes "EVE Industry Desk $v" }
+          $global:LASTEXITCODE = 0
+
       - run: npm install
 
       - name: Build and publish
