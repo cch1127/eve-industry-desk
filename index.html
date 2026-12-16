@@ -1044,6 +1044,7 @@ html:not([data-theme=classic]) .results button:hover{background:var(--sel)}
 html:not([data-theme=classic]) #saved button,html:not([data-theme=classic]) #pilot{background:var(--panel2);border:1px solid var(--line);box-shadow:none}
 html:not([data-theme=classic]) #saved button:hover,html:not([data-theme=classic]) #pilot:hover{border-color:color-mix(in srgb,var(--teal) 60%,transparent)}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line);border:2px solid var(--bg);border-radius:6px}::-webkit-scrollbar-track{background:transparent}
+.cd{font-variant-numeric:tabular-nums}.cddone{color:var(--pos)}
 </style>
 
 <script>
@@ -1815,7 +1816,7 @@ function renderAcct(){
   $('jobs').tHead.innerHTML='<tr>'+(many?'<th>Pilot</th>':'')+'<th>Product</th><th>Activity</th><th class="num">Runs</th><th>Status</th><th class="num">Finishes</th></tr>';
   const jobs=(PI.jobs||[]).slice().sort((a,b)=>new Date(a.end_date)-new Date(b.end_date)),cols=many?6:5;
   $('jobs').tBodies[0].innerHTML=jobs.length?jobs.map(j=>{const end=new Date(j.end_date),st=new Date(j.start_date),left=(end-Date.now())/1e3,pct=Math.min(100,Math.max(0,(Date.now()-st)/(end-st)*100));
-    return '<tr>'+(many?'<td>'+esc(ownerName(j.owner))+'</td>':'')+'<td>'+esc(S.names[j.product_type_id]||S.names[j.blueprint_type_id]||'Type '+j.product_type_id)+'</td><td>'+esc(ACT[j.activity_id]||'Activity '+j.activity_id)+'</td><td class="num">'+j.runs+'</td><td>'+(left<=0&&j.status==='active'?'<span class="pos">Ready to deliver</span>':esc(j.status))+'<div class="prog"><i style="width:'+pct+'%"></i></div></td><td class="num">'+(left>0?dur(left):'done')+'</td></tr>'}).join(''):'<tr><td colspan="'+cols+'" class="dim">'+(PI.active?'No running jobs.':'—')+'</td></tr>';
+    return '<tr>'+(many?'<td>'+esc(ownerName(j.owner))+'</td>':'')+'<td>'+esc(S.names[j.product_type_id]||S.names[j.blueprint_type_id]||'Type '+j.product_type_id)+'</td><td>'+esc(ACT[j.activity_id]||'Activity '+j.activity_id)+'</td><td class="num">'+j.runs+'</td><td>'+(left<=0&&j.status==='active'?'<span class="pos">Ready to deliver</span>':esc(j.status))+'<div class="prog"><i style="width:'+pct+'%"></i></div></td><td class="num">'+(left>0?cdh(end):'done')+'</td></tr>'}).join(''):'<tr><td colspan="'+cols+'" class="dim">'+(PI.active?'No running jobs.':'—')+'</td></tr>';
   renderBPs();
 }
 const BPV={k:'all',s:'n',d:1};
@@ -2076,6 +2077,10 @@ const dtxt=d=>d==null?'n/a':sgn(d.v)+(d.p!=null&&isFinite(d.p)?' ('+(d.p>=0?'+':
 const arrow=d=>d==null?'':d.v>0?'▲ ':d.v<0?'▼ ':'• ';
 const ago=t=>{const s=(Date.now()-t)/1e3;return s<3600?Math.round(s/60)+'m ago':s<864e2?Math.round(s/3600)+'h ago':Math.round(s/864e2)+'d ago'};
 const until=t=>dur(Math.max(0,(t-Date.now())/1e3));
+// live countdowns: <span class="cd" data-t=ms> ticks every second
+const cdFmt=sec=>{sec=Math.max(0,Math.floor(sec));const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),x=sec%60;return d?d+'d '+h+'h '+m+'m '+x+'s':h?h+'h '+m+'m '+x+'s':m+'m '+x+'s'};
+const cdh=(t,done,pre)=>{t=+new Date(t);const l=(t-Date.now())/1e3;return '<span class="cd" data-t="'+t+'"'+(done?' data-done="'+esc(done)+'"':'')+(pre?' data-pre="'+esc(pre)+'"':'')+'>'+(l>0?esc(pre||'')+cdFmt(l):esc(done||'done'))+'</span>'};
+setInterval(()=>{const now=Date.now();for(const el of document.querySelectorAll('#app>main:not([style*="none"]) .cd, aside .cd')){const l=(+el.dataset.t-now)/1e3;el.textContent=l>0?(el.dataset.pre||'')+cdFmt(l):(el.dataset.done||'done');if(l<=0)el.classList.add('cddone')}},1000);
 function buildSummary(){
   const now=Date.now(),day=864e5,cur=nwNow()||{total:0,w:0,a:0,o:0,c:{},corp:0},sec=[];
   const first=NW.hist[0],p24=nwAgo(day)||null,p7=nwAgo(7*day),p30=nwAgo(30*day),pl=S.settings.lastSummaryNW||null;
@@ -2237,7 +2242,7 @@ function renderTimeline(){
   let lastDay='',html='';const today=new Date().toDateString(),tmr=new Date(now+day).toDateString();
   for(const e of ev){const dt=new Date(e.t),dk=e.t<=now?'Ready now':dt.toDateString()===today?'Today':dt.toDateString()===tmr?'Tomorrow':dt.toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'});
     if(dk!==lastDay){html+='<div class="tlday">'+esc(dk)+'</div>';lastDay=dk}
-    html+='<div class="tlrow'+(e.t<=now?' now':'')+'" data-go="'+TL_TAB[e.k]+'"><span class="w">'+(e.t<=now?'Done':dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))+'</span><span class="k '+e.k+'">'+TL_NAME[e.k]+'</span>'+whoChip(e.who)+'<span>'+esc(e.txt)+'</span><span class="rel">'+(e.t<=now?ago(e.t):'in '+until(e.t))+'</span></div>'}
+    html+='<div class="tlrow'+(e.t<=now?' now':'')+'" data-go="'+TL_TAB[e.k]+'"><span class="w">'+(e.t<=now?'Done':dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))+'</span><span class="k '+e.k+'">'+TL_NAME[e.k]+'</span>'+whoChip(e.who)+'<span>'+esc(e.txt)+'</span><span class="rel">'+(e.t<=now?ago(e.t):cdh(e.t,'ready now','in '))+'</span></div>'}
   $('tlOut').innerHTML=html;
 }
 
@@ -2500,6 +2505,7 @@ function renderHome(){
 }
 function layoutHome(){}
 function bindHome(){
+  setInterval(()=>{if(homeOn()&&!document.hidden)renderHome()},30000);
   $('homeView').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){$(g.dataset.go).click();return}
     const a=e.target.closest('[data-act]');if(!a)return;if(a.dataset.act==='sync')$('syncBtn').click();if(a.dataset.act==='prices')$('refresh').click()});
 }
@@ -2707,7 +2713,7 @@ async function renderPI(){
       const exRows=ex.map(p=>{ext++;const e=p.extractor_details,left=p.expiry_time?(new Date(p.expiry_time)-now)/1e3:0,perH=e.cycle_time?e.qty_per_cycle/e.cycle_time*3600:0;
         if(left<=0)expired++;else if(left<12*3600)soon++;else daily+=perH*24*(pr(e.product_type_id,'buy')||0);
         if(left>0&&left<12*3600)daily+=perH*24*(pr(e.product_type_id,'buy')||0);
-        return '<tr><td>'+esc(S.names[e.product_type_id]||'Extractor')+'</td><td class="num">'+fmt(perH)+'/h</td><td class="'+(left<=0?'neg':left<12*3600?'side-b':'')+'">'+(left<=0?'Stopped':left<12*3600?'Ends in '+dur(left):'Runs '+dur(left))+'</td></tr>'}).join('');
+        return '<tr><td>'+esc(S.names[e.product_type_id]||'Extractor')+'</td><td class="num">'+fmt(perH)+'/h</td><td class="'+(left<=0?'neg':left<12*3600?'side-b':'')+'">'+(left<=0?'Stopped':cdh(p.expiry_time,'Stopped',left<12*3600?'Ends in ':'Runs '))+'</td></tr>'}).join('');
       const fg=new Map();for(const p of fac){const sc=S.schem[p.schematic_id];const k=sc?.out?.[0]||0;fg.set(k,(fg.get(k)||{n:0,sc}));fg.get(k).n++}
       const facRows=[...fg].map(([k,x])=>'<tr><td>'+esc(S.names[k]||x.sc?.n||'Factory')+'</td><td class="num">'+x.n+' × '+(x.sc?(x.sc.out[1]*3600/x.sc.cycle).toFixed(x.sc.cycle>3600?2:0):'?')+'/h</td><td></td></tr>').join('');
       let sv=0;const stRows=[...stor].sort((a,b)=>b[1]*(pr(b[0],'buy')||0)-a[1]*(pr(a[0],'buy')||0)).map(([id,q])=>{const v=q*(pr(id,'buy')||0);sv+=v;return '<tr><td>'+esc(S.names[id]||id)+'</td><td class="num">'+fmt(q)+'</td><td class="num">'+short(v)+'</td></tr>'}).join('');store+=sv;
@@ -2748,7 +2754,7 @@ function renderSkills(){
   const at5=F.list.filter(x=>x[1]>=5).length;
   $('skSum').innerHTML=[[(F.total/1e6).toFixed(1)+'m','skill points'],[fmt(F.unalloc),'unallocated'],[String(F.list.length),'skills trained'],[String(at5),'at level V']].map(x=>'<div><b style="display:block;font:800 22px/1.1 \'Exo 2\',sans-serif">'+esc(x[0])+'</b><small class="dim">'+esc(x[1])+'</small></div>').join('');
   const now=Date.now(),q=skillQueue(d)||[];
-  $('skQueue').innerHTML=!d.queueOk?'<p class="dim" style="font-size:13px">Tick "Skill queue" on the Pilots page (and add esi-skills.read_skillqueue.v1 to your CCP app) to see training.</p>':q.length?'<table>'+q.map(x=>{const end=x.end;return '<tr><td>'+esc(S.names[x.skill_id]||'Skill')+' '+ROMAN[x.finished_level]+'</td><td class="num">'+(end?(end>now?dur((end-now)/1e3):'done'):'paused')+'</td><td class="num dim" style="font-size:12.5px">'+(end&&end>now?new Date(end).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'}):'')+'</td></tr>'}).join('')+'</table>':'<p class="dim">Nothing in training.</p>';
+  $('skQueue').innerHTML=!d.queueOk?'<p class="dim" style="font-size:13px">Tick "Skill queue" on the Pilots page (and add esi-skills.read_skillqueue.v1 to your CCP app) to see training.</p>':q.length?'<table>'+q.map(x=>{const end=x.end;return '<tr><td>'+esc(S.names[x.skill_id]||'Skill')+' '+ROMAN[x.finished_level]+'</td><td class="num">'+(end?(end>now?cdh(end):'done'):'paused')+'</td><td class="num dim" style="font-size:12.5px">'+(end&&end>now?new Date(end).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'}):'')+'</td></tr>'}).join('')+'</table>':'<p class="dim">Nothing in training.</p>';
   const have=Object.fromEntries(F.list.map(x=>[x[0],x[1]]));
   $('skAdvice').innerHTML=KEY_SKILLS.map(([n,e])=>{const id=S.byName.get(n);if(!id)return '';const l=have[id]||0;return l<5?'<li><b>'+esc(n)+'</b> '+ROMAN[l]+' → '+ROMAN[l+1]+'<span class="dim" style="font-size:12.5px;display:block">'+esc(e)+'</span></li>':''}).join('')||'<li>All key industry and trade skills are at V.</li>';
   // every published skill in EVE (category 16), with this pilot's levels where trained
@@ -3082,7 +3088,7 @@ function renderPlanner(){
     for(const cd of cands){if(free<=0)break;const j=jobFor(cd.pid,{...getForm(),runs:1,me:cd.bp.material_efficiency,te:cd.bp.time_efficiency});if(!j||!j.time)continue;
       let runs=Math.max(1,Math.round(86400/j.time));if(cd.want)runs=Math.min(runs,cd.want);if(!isBPO(cd.bp))runs=Math.min(runs,cd.bp.runs);
       picks.push({...cd,runs,time:j.time*runs,profit:cd.row?cd.row.profit*S.products.get(cd.pid).qty*runs:null});free--}
-    out.push('<div class="colony"><h3>'+esc(c.name)+' <span class="dim" style="font-weight:400;font-size:13px">'+(x.m[1]-x.m[0])+' of '+x.m[1]+' manufacturing slots free'+(next.length?' · next frees in '+until(new Date(next[0].end_date)):'')+'</span></h3>'+
+    out.push('<div class="colony"><h3>'+esc(c.name)+' <span class="dim" style="font-weight:400;font-size:13px">'+(x.m[1]-x.m[0])+' of '+x.m[1]+' manufacturing slots free'+(next.length?' · '+cdh(next[0].end_date,'a slot is free','next frees in '):'')+'</span></h3>'+
       (picks.length?'<table>'+picks.map(p=>'<tr><td>'+esc(S.names[p.pid])+'<small class="dim" style="display:block">'+esc(p.why)+' · '+(isBPO(p.bp)?'BPO':'BPC')+' ME'+p.bp.material_efficiency+'</small></td><td class="num">'+p.runs+' run'+(p.runs===1?'':'s')+'</td><td class="num">'+dur(p.time)+'</td><td class="num pos">'+(p.profit!=null?short(p.profit):'')+'</td><td><button class="ghost" data-jpopen="'+p.pid+'" data-jpruns="'+p.runs+'" style="padding:4px 10px;font-size:13px">Open</button></td></tr>').join('')+'</table>':'<p class="dim" style="margin:0">'+(x.m[1]-x.m[0]?'No suggestions: this pilot owns no blueprints for your stock targets or plan.'+(SC.rows?'':' Run the Scanner for more ideas.'):'All slots busy.')+'</p>')+'</div>');
   }
   $('jpOut').innerHTML=out.join('')||'<p class="dim">Connect a pilot to get suggestions.</p>';
@@ -3115,14 +3121,14 @@ async function renderCorp(){
   const low=st.filter(x=>{const f=fuelLeft(x);return f!=null&&f<fd}).length,rf=st.filter(x=>isReinforced(x.state)).length;
   $('csSum').innerHTML=st.length?[[String(st.length),'structures'],[String(low),'fuel under '+fd+' days',low?'neg':''],[String(rf),'reinforced or timer running',rf?'neg':''],[String(st.filter(x=>!x.fuel_expires).length),'no fuel (low power)','']].map(x=>'<div><b class="'+x[2]+'" style="display:block;font:800 22px/1.1 \'Exo 2\',sans-serif">'+esc(x[0])+'</b><small class="dim">'+esc(x[1])+'</small></div>').join(''):'';
   $('csTab').innerHTML=st.length?'<thead><tr><th>Structure</th><th>System</th><th class="num">Fuel left</th><th>State</th><th>Services</th><th class="num">Reinforce hour</th></tr></thead><tbody>'+st.map(x=>{const f=fuelLeft(x),on=(x.services||[]).filter(v=>v.state==='online');
-    return '<tr><td>'+esc(x.name||'Structure '+x.structure_id)+'<small class="dim" style="display:block">'+esc(S.names[x.type_id]||'')+' · '+esc(x.corp)+'</small></td><td>'+esc(S.sysById?.get(x.system_id)?.n||x.system_id)+'</td><td class="num '+(f==null?'side-b':f<fd?'neg':f<7?'side-b':'pos')+'">'+(f==null?'No fuel':f<=0?'Out of fuel':dur(f*86400))+(x.fuel_expires?'<small class="dim" style="display:block">'+esc(new Date(x.fuel_expires).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}))+'</small>':'')+'</td><td class="'+(isReinforced(x.state)?'neg':'')+'">'+esc(STATE[x.state]||x.state)+(x.state_timer_end&&new Date(x.state_timer_end)>now?'<small class="dim" style="display:block">timer ends in '+until(new Date(x.state_timer_end))+'</small>':'')+'</td><td style="font-size:12.5px">'+(x.services?.length?on.length+'/'+x.services.length+' online: '+esc(on.map(v=>v.name).join(', ')):'—')+'</td><td class="num">'+(x.reinforce_hour!=null?String(x.reinforce_hour).padStart(2,'0')+':00 EVE':'—')+'</td></tr>'}).join('')+'</tbody>':'<tbody><tr><td class="dim">'+(anyOk?'No structures.':cs.length?'Tick "Corp structures" on the Pilots page and log in again with a character that has the Station Manager role.':'Turn on corporation data on the Pilots page (needs corp roles in game).')+'</td></tr></tbody>';
+    return '<tr><td>'+esc(x.name||'Structure '+x.structure_id)+'<small class="dim" style="display:block">'+esc(S.names[x.type_id]||'')+' · '+esc(x.corp)+'</small></td><td>'+esc(S.sysById?.get(x.system_id)?.n||x.system_id)+'</td><td class="num '+(f==null?'side-b':f<fd?'neg':f<7?'side-b':'pos')+'">'+(f==null?'No fuel':f<=0?'Out of fuel':cdh(x.fuel_expires,'Out of fuel'))+(x.fuel_expires?'<small class="dim" style="display:block">'+esc(new Date(x.fuel_expires).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}))+'</small>':'')+'</td><td class="'+(isReinforced(x.state)?'neg':'')+'">'+esc(STATE[x.state]||x.state)+(x.state_timer_end&&new Date(x.state_timer_end)>now?'<small class="dim" style="display:block">'+cdh(x.state_timer_end,'timer ended','timer ends in ')+'</small>':'')+'</td><td style="font-size:12.5px">'+(x.services?.length?on.length+'/'+x.services.length+' online: '+esc(on.map(v=>v.name).join(', ')):'—')+'</td><td class="num">'+(x.reinforce_hour!=null?String(x.reinforce_hour).padStart(2,'0')+':00 EVE':'—')+'</td></tr>'}).join('')+'</tbody>':'<tbody><tr><td class="dim">'+(anyOk?'No structures.':cs.length?'Tick "Corp structures" on the Pilots page and log in again with a character that has the Station Manager role.':'Turn on corporation data on the Pilots page (needs corp roles in game).')+'</td></tr></tbody>';
   // extractions
   const ex=cs.flatMap(c=>(c.extractions||[]).map(x=>({...x,corp:c.label,via:c.via})));
   if(ex.length){S.locs=S.locs||{};const need=ex.map(x=>x.moon_id).filter(id=>!S.locs[id]);await pool(need,4,async id=>{try{S.locs[id]={n:(await esi('/universe/moons/'+id)).name}}catch(e){}});if(need.length)writeJ('locations.json',S.locs)}
   const sname=id=>st.find(x=>x.structure_id===id)?.name||locLabel(id);
   ex.sort((a,b)=>new Date(a.chunk_arrival_time)-new Date(b.chunk_arrival_time));
   $('cmTab').innerHTML=ex.length?'<thead><tr><th>Refinery</th><th>Moon</th><th>Status</th><th class="num">Chunk arrives</th><th class="num">Auto-fractures</th></tr></thead><tbody>'+ex.map(x=>{const arr=new Date(x.chunk_arrival_time),dec=new Date(x.natural_decay_time),ready=arr<=now;
-    return '<tr><td>'+esc(sname(x.structure_id))+'<small class="dim" style="display:block">'+esc(x.corp)+'</small></td><td>'+esc(S.locs?.[x.moon_id]?.n||'Moon '+x.moon_id)+'</td><td class="'+(ready?'pos':'')+'">'+(ready?(dec>now?'Ready to fracture':'Fractured'):'Extracting')+'</td><td class="num">'+(ready?'arrived':until(arr))+'<small class="dim" style="display:block">'+esc(arr.toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}))+'</small></td><td class="num">'+(dec>now?until(dec):'done')+'</td></tr>'}).join('')+'</tbody>':'<tbody><tr><td class="dim">'+(cs.some(c=>c.extrOk)?'No moon extractions running.':'Needs "Corp moon mining" ticked on the Pilots page and a character with the Station Manager or Director role.')+'</td></tr></tbody>';
+    return '<tr><td>'+esc(sname(x.structure_id))+'<small class="dim" style="display:block">'+esc(x.corp)+'</small></td><td>'+esc(S.locs?.[x.moon_id]?.n||'Moon '+x.moon_id)+'</td><td class="'+(ready?'pos':'')+'">'+(ready?(dec>now?'Ready to fracture':'Fractured'):'Extracting')+'</td><td class="num">'+(ready?'arrived':cdh(arr,'arrived'))+'<small class="dim" style="display:block">'+esc(arr.toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}))+'</small></td><td class="num">'+(dec>now?cdh(dec):'done')+'</td></tr>'}).join('')+'</tbody>':'<tbody><tr><td class="dim">'+(cs.some(c=>c.extrOk)?'No moon extractions running.':'Needs "Corp moon mining" ticked on the Pilots page and a character with the Station Manager or Director role.')+'</td></tr></tbody>';
 }
 let BBQ=null;
 async function runBuyback(){
@@ -3351,7 +3357,7 @@ function renderContracts(){
   const okAny=[...PI.data.values()].some(d=>d.contractsOk);
   const TYPES={item_exchange:'Item exchange',courier:'Courier',auction:'Auction',loan:'Loan'};
   $('ctab').tBodies[0].innerHTML=list.length?list.map(c=>{const left=(new Date(c.date_expired)-now)/1e3,mine=c.issuer_id===c.owner;
-    return '<tr><td>'+esc(c.title||'(no title)')+'<small class="dim" style="display:block">'+(mine?'Issued by you':'Assigned to you')+' · '+esc(c.status.replace('_',' '))+'</small></td><td>'+esc(ownerName(c.owner))+'</td><td>'+esc(TYPES[c.type]||c.type)+'</td><td class="num">'+fmt(c.type==='courier'?c.reward:c.price)+'</td><td class="num">'+(c.collateral?fmt(c.collateral):'—')+'</td><td class="num">'+(c.volume?fmt(c.volume)+' m³':'—')+'</td><td style="font-size:13px;max-width:260px">'+esc(c.start_location_id?locLabel(c.start_location_id):'')+(c.type==='courier'&&c.end_location_id?' → '+esc(locLabel(c.end_location_id)):'')+'</td><td class="num">'+(left>0?dur(left):'expired')+'</td></tr>'}).join(''):'<tr><td colspan="8" class="dim">'+(okAny?'No outstanding contracts.':'Tick "Contracts" on the Pilots page, add esi-contracts.read_character_contracts.v1 to your CCP app, and log in again.')+'</td></tr>';
+    return '<tr><td>'+esc(c.title||'(no title)')+'<small class="dim" style="display:block">'+(mine?'Issued by you':'Assigned to you')+' · '+esc(c.status.replace('_',' '))+'</small></td><td>'+esc(ownerName(c.owner))+'</td><td>'+esc(TYPES[c.type]||c.type)+'</td><td class="num">'+fmt(c.type==='courier'?c.reward:c.price)+'</td><td class="num">'+(c.collateral?fmt(c.collateral):'—')+'</td><td class="num">'+(c.volume?fmt(c.volume)+' m³':'—')+'</td><td style="font-size:13px;max-width:260px">'+esc(c.start_location_id?locLabel(c.start_location_id):'')+(c.type==='courier'&&c.end_location_id?' → '+esc(locLabel(c.end_location_id)):'')+'</td><td class="num">'+(left>0?cdh(c.date_expired,'expired'):'expired')+'</td></tr>'}).join(''):'<tr><td colspan="8" class="dim">'+(okAny?'No outstanding contracts.':'Tick "Contracts" on the Pilots page, add esi-contracts.read_character_contracts.v1 to your CCP app, and log in again.')+'</td></tr>';
 }
 
 /* ---------- market orders ---------- */

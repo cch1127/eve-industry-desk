@@ -1,5 +1,11 @@
 # Patch notes
 
+## 1.1.6
+
+- All timers count down live, every second
+- Timeline, skills, jobs, planets, contracts, fuel and moon timers
+- Home refreshes every 30 seconds
+
 ## 1.1.5
 
 - Pasted lists understand names ending in a number
