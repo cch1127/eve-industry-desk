@@ -1,5 +1,10 @@
 # Patch notes
 
+## 1.1.3
+
+- Timeline: All upcoming option, no time limit
+- Timeline: filter by pilot, or Everyone
+
 ## 1.1.2
 
 - Fixed skills showing the same finish time

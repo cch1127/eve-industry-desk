@@ -373,7 +373,8 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
     </style>
     <section class="card">
       <div class="bar2"><h2 style="font-size:24px;margin-right:auto">Timeline</h2>
-        <select id="tlRange" style="width:auto"><option value="1">Next 24 hours</option><option value="3">Next 3 days</option><option value="7" selected>Next 7 days</option><option value="30">Next 30 days</option></select>
+        <select id="tlRange" style="width:auto"><option value="1">Next 24 hours</option><option value="3">Next 3 days</option><option value="7" selected>Next 7 days</option><option value="30">Next 30 days</option><option value="all">All upcoming</option></select>
+        <select id="tlWho" style="width:auto"><option value="">Everyone</option></select>
         <select id="tlKind" style="width:auto"><option value="">Everything</option><option value="jobs">Industry jobs</option><option value="pi">Planets</option><option value="skill">Skills</option><option value="moon">Moon chunks</option><option value="order">Market orders</option><option value="contract">Contracts</option><option value="fuel">Structure fuel</option></select></div>
       <p class="dim" style="margin:4px 0 0;font-size:13px">Everything that finishes or runs out across all your pilots, soonest first. Click a row to open its page.</p>
     </section>
@@ -2210,8 +2211,10 @@ function skillQueue(d){
 const TL_TAB={jobs:'tabAcct',pi:'tabPI',skill:'tabSkills',moon:'tabCorp',order:'tabOrders',contract:'tabAcct',fuel:'tabCorp'};
 const TL_NAME={jobs:'Job',pi:'Planet',skill:'Skill',moon:'Moon',order:'Order',contract:'Contract',fuel:'Fuel'};
 function renderTimeline(){
-  const now=Date.now(),day=864e5,lim=now+(+$('tlRange').value||7)*day,want=$('tlKind').value,ev=[];
-  const add=(k,t,txt,who)=>{if(!t||isNaN(t))return;if(t>lim)return;if(want&&want!==k)return;ev.push({k,t,txt,who})};
+  const now=Date.now(),day=864e5,rv=$('tlRange').value,lim=rv==='all'?Infinity:now+(+rv||7)*day,want=$('tlKind').value,ev=[];
+  {const cur=$('tlWho').value,names=[...new Set([...PI.chars.map(c=>c.name),...[...(PI.corps||new Map()).values()].map(c=>c.label).filter(Boolean)])];$('tlWho').innerHTML='<option value="">Everyone</option>'+names.map(n=>'<option'+(n===cur?' selected':'')+'>'+esc(n)+'</option>').join('');}
+  const who=$('tlWho').value;
+  const add=(k,t,txt,w)=>{if(!t||isNaN(t))return;if(t>lim)return;if(want&&want!==k)return;if(who&&w!==who)return;ev.push({k,t,txt,who:w})};
   for(const j of PI.jobs||[]){const e=new Date(j.end_date).getTime();if(e<now-day)continue;add('jobs',e,(ACT[j.activity_id]||'Job')+': '+(S.names[j.product_type_id]||S.names[j.blueprint_type_id]||'job')+(j.runs>1?' ×'+j.runs:''),ownerName(j.owner))}
   for(const [id,d] of PI.data){
     for(const c of d.colonies||[])for(const p of c.pins||[])if(p.extractor_details&&p.expiry_time){const e=new Date(p.expiry_time).getTime();if(e<now-2*day)continue;add('pi',e,'Extractor stops on '+(S.locs?.[c.planet_id]?.n||'a planet')+' ('+(S.names[p.extractor_details.product_type_id]||'extraction')+')',ownerName(id))}
@@ -2373,7 +2376,7 @@ function bindExtras(){
     watches().push({id:WPICK,hub:$('wHub').value,side:$('wSide').value,op:$('wOp').value,price});WPICK=null;$('wItem').value='';$('wPrice').value='';saveSettings();renderWatch();checkWatch(true)};
   $('wTab').addEventListener('click',e=>{const b=e.target.closest('[data-wrm]');if(b){watches().splice(+b.dataset.wrm,1);saveSettings();renderWatch()}});
   // timeline
-  $('tlRange').onchange=renderTimeline;$('tlKind').onchange=renderTimeline;
+  $('tlRange').onchange=renderTimeline;$('tlKind').onchange=renderTimeline;$('tlWho').onchange=renderTimeline;
   $('tlOut').addEventListener('click',e=>{const r=e.target.closest('[data-go]');if(r)$(r.dataset.go).click()});
   // skill plan
   const skillSrc=()=>Object.keys(S.sdog||{}).map(Number).filter(id=>S.names[id]).map(id=>[id,S.names[id],S.groups[S.tg[id]]?.[0]||'']);
