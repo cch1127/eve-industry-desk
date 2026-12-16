@@ -1,5 +1,11 @@
 # Patch notes
 
+## 1.0.2
+
+- **New Home page.** The app now opens on an overview of all your pilots: total net worth with 24-hour and 7-day change and a 30-day chart, tiles for jobs ready, jobs running, idle slots, orders, undercuts, stopped PI extractors, empty skill queues and corp structure alerts, plus detail cards for industry, market, planets, skills, mining, corp and losses. Every tile and card opens the matching page.
+- **Choose your start page.** "Open on startup" at the bottom of Home picks which page the app opens on.
+- Without any pilots logged in, Home shows a welcome screen with a login button and shortcuts.
+
 ## 1.0.1
 
 - **Uninstall wipes everything.** Uninstalling from Windows (Settings > Apps) now also deletes all pilots and login tokens, settings, saved jobs, plans, alerts and webhooks, cached prices and static data, and logs. Updates never delete anything.
