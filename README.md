@@ -6,11 +6,11 @@ An EVE Online industry app for Windows. It prices manufacturing, reactions and i
 
 Download **EVE-Industry-Desk-Setup.exe** from the [latest release](../../releases/latest) and run it, then open the **Pilot** tab and click **Log in with EVE Online** for each character. Windows may say "Windows protected your PC" because the installer isn't signed: click **More info**, then **Run anyway**.
 
-The app updates itself: it checks for new versions at startup and every 4 hours, downloads them in the background and shows **Restart to update** in the header (closing the app also installs a waiting update). The Build tab's side panel has **Check for updates**.
+The app updates itself: it checks for new versions at startup and every 4 hours, downloads them in the background and shows **Restart to update** in the header (closing the app also installs a waiting update). **Settings** has **Check for updates**.
 
 ## Uninstall
 
-Uninstall from Windows (Settings > Apps), or use **Pilot > Uninstall > Uninstall and delete everything** in the app. Either way, everything the app stored on your PC is deleted: pilots and login tokens, settings, saved jobs, cached data and logs. Updates never delete anything.
+Uninstall from Windows (Settings > Apps), or use **Settings > Uninstall and delete everything** in the app. Either way, everything the app stored on your PC is deleted: pilots and login tokens, settings, saved jobs, cached data and logs. Updates never delete anything.
 
 See [CHANGELOG.md](CHANGELOG.md) for patch notes.
 
