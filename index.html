@@ -1630,11 +1630,16 @@ async function finishLogin(qs){
   }catch(e){log('error','Login failed:',e);$('ssoMsg').textContent='Login failed: '+e.message}
 }
 async function saveChars(){await writeJ('characters.json',{clientId:PI.clientId,active:PI.active,chars:PI.chars,scopeSel,includeCorp:$('incCorp')?.checked??true})}
+const tokenWait=new Map(); // one renewal per pilot at a time: EVE replaces the refresh token on each use
 async function access(ch){
   if(ch.access&&ch.exp-60e3>Date.now())return ch.access;
-  const r=await tokenReq({grant_type:'refresh_token',refresh_token:ch.refresh,client_id:PI.clientId});
-  ch.access=r.access_token;ch.refresh=r.refresh_token||ch.refresh;ch.exp=Date.now()+r.expires_in*1000;ch.scopes=scopesOf(r.access_token)||ch.scopes;await saveChars();
-  return ch.access;
+  if(tokenWait.has(ch.id))return tokenWait.get(ch.id);
+  const p=(async()=>{
+    const r=await tokenReq({grant_type:'refresh_token',refresh_token:ch.refresh,client_id:PI.clientId});
+    ch.access=r.access_token;ch.refresh=r.refresh_token||ch.refresh;ch.exp=Date.now()+r.expires_in*1000;ch.scopes=scopesOf(r.access_token)||ch.scopes;await saveChars();
+    return ch.access;
+  })().finally(()=>tokenWait.delete(ch.id));
+  tokenWait.set(ch.id,p);return p;
 }
 async function authGet(ch,path){return esi(path,null,['Authorization: Bearer '+await access(ch)])}
 async function authAll(ch,path){const out=[];for(let p=1;p<50;p++){const a=await authGet(ch,path+(path.includes('?')?'&':'?')+'page='+p);out.push(...a);if(a.length<1000)break}return out}
@@ -1922,19 +1927,20 @@ async function assetNames(ch,assets){
 async function locationNames(ch,ids){
   S.locs=S.locs||await readJ('locations.json',{});
   const sysName=id=>S.systems.find(x=>x.id===id)?.n;
-  const need=ids.filter(id=>!S.locs[id]);
+  const now=Date.now(),denied=id=>S.locs[id]?.deny?.[ch.id]&&now-S.locs[id].deny[ch.id]<864e5;
+  const need=ids.filter(id=>!S.locs[id]?.n&&!denied(id));
   const stations=need.filter(id=>id>=60000000&&id<64000000);
   for(let i=0;i<stations.length;i+=1000){
     try{const r=await esi('/universe/names',JSON.stringify(stations.slice(i,i+1000)));for(const x of r)S.locs[x.id]={n:x.name}}catch(e){console.warn('station names',e)}
   }
   await pool(need.filter(id=>id>1e12),4,async id=>{
     try{const r=await authGet(ch,'/universe/structures/'+id);S.locs[id]={n:r.name,sys:sysName(r.solar_system_id)}}
-    catch(e){log('warn','No access to structure '+id+' (needs docking access and the esi-universe.read_structures.v1 scope)')}
+    catch(e){const l=S.locs[id]=S.locs[id]||{};l.deny=l.deny||{};l.deny[ch.id]=now;log('info',ch.name+' cannot see the name of structure '+id+' (no docking access); will try again tomorrow')}
   });
   await writeJ('locations.json',S.locs);
 }
 function locLabel(id,type){
-  if(S.locs?.[id])return S.locs[id].n;
+  if(S.locs?.[id]?.n)return S.locs[id].n;
   if(id===2004)return'Asset safety';
   if(id>=30000000&&id<33000000){const s=S.systems.find(x=>x.id===id);return'In space · '+(s?s.n:'system '+id)}
   if(id>1e12)return'Upwell structure (no access) #'+id;
@@ -2677,8 +2683,9 @@ async function planetNames(ids){
 }
 const CORP_MINING='esi-industry.read_corporation_mining.v1',CORP_STRUCT='esi-corporations.read_structures.v1';
 const CORP_SCOPES=['esi-assets.read_corporation_assets.v1','esi-industry.read_corporation_jobs.v1','esi-corporations.read_blueprints.v1','esi-markets.read_corporation_orders.v1'];
+let corpDeny=null;
 async function syncCorps(force){
-  PI.corps=PI.corps||new Map();
+  PI.corps=PI.corps||new Map();corpDeny=corpDeny||await readJ('corp-access.json',{});
   if(!$('incCorp').checked){PI.corps.clear();return}
   const byCorp=new Map();
   for(const ch of PI.chars){const d=PI.data.get(ch.id);if(!d?.corp||d.corp<2000000)continue; // skip NPC corporations
@@ -2691,13 +2698,16 @@ async function syncCorps(force){
     let got=null;
     for(const ch of chars){
       status('Syncing corporation data via '+ch.name+'…');
-      const g=async(path,all,sc)=>{if(!hasScope(ch,sc))return null;try{return all?await authAll(ch,path):await authGet(ch,path)}catch(e){log('info','Corp '+path.split('/').pop()+' not readable by '+ch.name+' (needs corp roles): '+e.message);return null}};
+      const g=async(path,all,sc)=>{if(!hasScope(ch,sc))return null;const k=ch.id+' '+path.replace(/\/\d+$/,'/{id}');
+        if(!force&&corpDeny[k]&&Date.now()-corpDeny[k]<12*36e5)return null;
+        try{const r=all?await authAll(ch,path):await authGet(ch,path);if(corpDeny[k]){delete corpDeny[k];writeJ('corp-access.json',corpDeny)}return r}
+        catch(e){if(/HTTP 403/.test(e.message)){if(!corpDeny[k])log('info',ch.name+' has no corp role for '+path.split('/').slice(3).join('/')+'; will check again in 12 hours');corpDeny[k]=Date.now();writeJ('corp-access.json',corpDeny)}else log('info','Corp '+path.split('/').pop()+' failed for '+ch.name+': '+e.message);return null}};
       const base='/corporations/'+cid;
-      const [assets,jobs,bps,orders,obs,structs,extr]=await Promise.all([g(base+'/assets',1,CORP_SCOPES[0]),g(base+'/industry/jobs',0,CORP_SCOPES[1]),g(base+'/blueprints',1,CORP_SCOPES[2]),g(base+'/orders',1,CORP_SCOPES[3]),g(base+'/mining/observers',1,CORP_MINING),
+      const [assets,jobs,bps,orders,obs,structs,extr]=await Promise.all([g(base+'/assets',1,CORP_SCOPES[0]),g(base+'/industry/jobs',0,CORP_SCOPES[1]),g(base+'/blueprints',1,CORP_SCOPES[2]),g(base+'/orders',1,CORP_SCOPES[3]),g('/corporation/'+cid+'/mining/observers',1,CORP_MINING),
         g(base+'/structures',1,CORP_STRUCT),g('/corporation/'+cid+'/mining/extractions',0,CORP_MINING)]);
       let observers=null;
       if(obs){observers=[];const since=Date.now()-31*864e5;
-        await pool(obs,3,async o=>{const e=await g(base+'/mining/observers/'+o.observer_id,1,CORP_MINING);observers.push({id:o.observer_id,type:o.observer_type,last:o.last_updated,entries:(e||[]).filter(x=>new Date(x.last_updated).getTime()>since)})})}
+        await pool(obs,3,async o=>{const e=await g('/corporation/'+cid+'/mining/observers/'+o.observer_id,1,CORP_MINING);observers.push({id:o.observer_id,type:o.observer_type,last:o.last_updated,entries:(e||[]).filter(x=>new Date(x.last_updated).getTime()>since)})})}
       if(assets||jobs||bps||orders||observers||structs||extr){got={t:Date.now(),via:ch.id,assetsRaw:(assets||[]).map(a=>[a.item_id,a.type_id,a.quantity,a.location_id,a.location_flag,a.location_type,a.is_blueprint_copy?1:0,a.is_singleton?1:0]),jobs:jobs||[],bps:bps||[],orders:orders||[],observers:observers||[],structures:structs||[],extractions:extr||[],structOk:!!structs,extrOk:!!extr};break}
     }
     if(!got){if(c)PI.corps.set(cid,c);continue}

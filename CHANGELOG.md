@@ -1,5 +1,13 @@
 # Patch notes
 
+## 1.1.9
+
+- Fixed the corp moon mining ledger (wrong address)
+- Corp data not retried every sync when roles are missing
+- Hidden structure names not looked up on every sync
+- One login renewal per pilot at a time
+- Much quieter logs
+
 ## 1.1.8
 
 - Fixed Logs freezing the app when opened
