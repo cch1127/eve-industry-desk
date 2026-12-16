@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webFrame } = require('electron');
 const fs = require('fs/promises');
 const os = require('os');
 
@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld('desk', {
   updateCheck: () => ipcRenderer.invoke('update-check'),
   updateInstall: () => ipcRenderer.invoke('update-install'),
   uninstallWipe: () => ipcRenderer.invoke('uninstall-wipe'),
+  setZoom: f => webFrame.setZoomFactor(Math.min(3, Math.max(0.5, +f || 1))),
   onUpdate: cb => ipcRenderer.on('update', (_e, st) => cb(st)),
   notify: (title, body) => ipcRenderer.invoke('notify', { title, body }),
   setTray: on => ipcRenderer.invoke('set-tray', on),

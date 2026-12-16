@@ -274,5 +274,5 @@ ipcMain.handle('update-state', () => updateState);
 ipcMain.handle('update-check', async () => { if (!updater) return { state: 'unsupported' }; try { await updater.checkForUpdates(); } catch (e) { sendUpdate('error', { message: String(e.message || e) }); } return updateState; });
 ipcMain.handle('update-install', () => { if (updater && updateState.state === 'ready') { app.isQuitting = true; updater.quitAndInstall(true, true); } return true; });
 
-app.whenReady().then(() => { createWindow(); setupUpdates(); });
+app.whenReady().then(() => { Menu.setApplicationMenu(null); createWindow(); setupUpdates(); }); // no hidden menu: the app handles its own zoom keys
 app.on('window-all-closed', () => app.quit());

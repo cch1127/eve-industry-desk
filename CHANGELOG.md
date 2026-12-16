@@ -1,5 +1,11 @@
 # Patch notes
 
+## 1.0.4
+
+- **Settings page** (sidebar > App > Settings) with everything in one place: theme (with colour swatches), interface size, compact sidebar, start page, version and update check, patch notes, refresh prices, re-download static data, open the data folder, and Uninstall (moved here from the Pilot page). The theme picker moved out of the header.
+- **Scales to any screen.** Interface size "Auto" picks a size for your screen and window and adjusts as you resize it: smaller on small laptops, larger on 1440p and 4K. You can also pick 80%–200% yourself, or use Ctrl + / Ctrl − (Ctrl 0 goes back to Auto). Every page was checked at 1024×768, 1280×720, 1366×768, 1920×1080, 2560×1440 and 3840×2160.
+- Fixed an error when opening Planets before EVE's static data had finished downloading.
+
 ## 1.0.3
 
 - **Home fills the screen.** Detail cards now stack tightly in columns instead of leaving gaps beside taller cards, Home uses the full window width, the tiles stretch across the row, and the net worth chart is larger.
