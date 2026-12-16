@@ -41,10 +41,12 @@ Needs Node.js LTS. `npm install`, then `npm start` to run, or `npm run build:ins
 
 ## EVE login setup
 
-Create an application at https://developers.eveonline.com/applications with:
+The app ships with a shared CCP application built in (Client ID `52246f037f5d4c129bf21ed7560c6526`), so users just click **Log in with EVE Online** on the Pilot tab. The login uses PKCE, so there is no secret in the app; each person's tokens stay on their own PC.
+
+The shared application (managed at https://developers.eveonline.com/applications) must keep:
 
 - Callback URL: `http://localhost:8642/callback`
-- Scopes: on the **Pilot** tab, tick the features you want; the app shows the exact scope list with a Copy button. Add all of them to your CCP application, then log in as each character. If your CCP application is missing a ticked scope, EVE refuses the login.
+- Every scope below ticked. If a user turns on a feature whose scope the application lacks, EVE refuses the login.
 
 All available scopes, by feature:
 
@@ -63,7 +65,7 @@ All available scopes, by feature:
 - Corp structures: `esi-corporations.read_structures.v1` (needs the Station Manager role)
 - Corporation: `esi-assets.read_corporation_assets.v1 esi-industry.read_corporation_jobs.v1 esi-corporations.read_blueprints.v1 esi-markets.read_corporation_orders.v1` (corp data also needs the matching roles in game, such as Director)
 
-Paste the Client ID into the Pilot tab. To build it in so nobody has to paste it, open `index.html`, find `const BUILTIN_CLIENT_ID='';`, put your Client ID between the quotes, and rebuild. A Client ID is not a secret (the login uses PKCE).
+To use a different CCP application, change `BUILTIN_CLIENT_ID` in `index.html`. A Client ID is not a secret.
 
 ## Files
 

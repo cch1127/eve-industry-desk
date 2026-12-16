@@ -1373,7 +1373,7 @@ function renderScopeGroups(){
   $('scopeGroups').innerHTML=SCOPE_GROUPS.map(g=>'<label><input type="checkbox" data-g="'+g.k+'"'+(g.req||scopeSel.includes(g.k)?' checked':'')+(g.req?' disabled':'')+'><span>'+esc(g.l)+'<small>'+esc(g.d)+'</small></span></label>').join('');
   $('scopeList').textContent=selectedScopes().join(' ');
 }
-const BUILTIN_CLIENT_ID='';
+const BUILTIN_CLIENT_ID='52246f037f5d4c129bf21ed7560c6526';
 const PORT=8642,CB='http://localhost:'+PORT+'/callback';
 const PI={data:new Map(),summary:null,clientId:'',chars:[],active:null,skills:null,assets:null,bps:null,jobs:null,wallet:null,standings:null,pending:null,listener:null,synced:0};
 const ACT={1:'Manufacturing',3:'TE research',4:'ME research',5:'Copying',8:'Invention',9:'Reaction',11:'Reaction'};
