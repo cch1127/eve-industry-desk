@@ -1,5 +1,11 @@
 # Patch notes
 
+## 1.1.2
+
+- Fixed skills showing the same finish time
+- Queued skills now finish in order everywhere
+- Skills page shows when each queued skill finishes
+
 ## 1.1.1
 
 - Buyback quote moved from Corp to Tools

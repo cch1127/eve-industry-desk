@@ -2139,8 +2139,8 @@ function buildSummary(){
   const con=PI.contracts||[];
   if(con.length)sec.push({name:'📦 Contracts',lines:[con.length+' outstanding: '+con.slice(0,6).map(c=>(c.title||c.type.replace('_',' '))+' ('+short(c.type==='courier'?c.reward:c.price)+', '+until(new Date(c.date_expired))+' left)').join(', ')]});
   // 9. skills
-  const sk=[];for(const c of PI.chars){const d=PI.data.get(c.id);if(!d||!d.queueOk)continue;const q=(d.queue||[]).filter(x=>x.finish_date&&new Date(x.finish_date)>now).sort((a,b)=>new Date(a.finish_date)-new Date(b.finish_date));
-    if(!q.length)sk.push('⚠️ '+c.name+': queue empty');else{const fin=q.filter(x=>new Date(x.finish_date)-now<day);sk.push(c.name+': '+(fin.length?fin.map(x=>(S.names[x.skill_id]||'skill')+' '+ROMAN[x.finished_level]+' in '+until(new Date(x.finish_date))).join(', '):'next: '+(S.names[q[0].skill_id]||'skill')+' '+ROMAN[q[0].finished_level]+' in '+until(new Date(q[0].finish_date)))+' · queue ends in '+until(new Date(q[q.length-1].finish_date)))}}
+  const sk=[];for(const c of PI.chars){const d=PI.data.get(c.id);if(!d||!d.queueOk)continue;const q=(skillQueue(d)||[]).filter(x=>x.end&&x.end>now);
+    if(!q.length)sk.push('⚠️ '+c.name+': queue empty');else{const fin=q.filter(x=>x.end-now<day);sk.push(c.name+': '+(fin.length?fin.map(x=>(S.names[x.skill_id]||'skill')+' '+ROMAN[x.finished_level]+' in '+until(x.end)).join(', '):'next: '+(S.names[q[0].skill_id]||'skill')+' '+ROMAN[q[0].finished_level]+' in '+until(q[0].end))+' · queue ends in '+until(q[q.length-1].end))}}
   if(sk.length)sec.push({name:'🎓 Skills',lines:sk});
   // 10. best builds, if a scan has run
   // stock
@@ -2187,6 +2187,25 @@ async function checkWatch(force){
   if($('hubsView').style.display!=='none')renderWatch();
 }
 
+/* ---------- skill queue schedule (skills train one at a time, in queue order) ---------- */
+function skillQueue(d){
+  if(!d||!d.queueOk)return null;
+  const q=(d.queue||[]).slice().sort((a,b)=>(a.queue_position??0)-(b.queue_position??0)),now=Date.now();
+  if(!q.some(x=>x.finish_date))return q.map(x=>({...x,end:null}));   // queue paused
+  const A=d.attrs,att=k=>(A&&A[ATTR[k]])||20;let t=null;
+  return q.map(x=>{
+    const f=x.finish_date?Date.parse(x.finish_date):null,s0=x.start_date?Date.parse(x.start_date):null;
+    const dg=S.sdog?.[x.skill_id],rate=dg?att(dg[1])+att(dg[2])/2:0;
+    const need=x.level_end_sp!=null&&x.training_start_sp!=null?Math.max(0,x.level_end_sp-x.training_start_sp):null;
+    const ms=rate&&need!=null?need/rate*6e4:(f&&s0&&f>s0?f-s0:null);
+    let end;
+    if(t==null)end=f??(ms!=null?now+ms:null);                                  // the skill in training: EVE's time is right
+    else{const est=ms!=null?t+ms:null;end=f&&(est==null||f>=t+ms*0.9)?f:(est??t)} // later skills start when the previous one ends
+    if(end!=null&&t!=null&&end<t)end=t;if(end!=null)t=end;
+    return {...x,end};
+  });
+}
+
 /* ---------- timeline ---------- */
 const TL_TAB={jobs:'tabAcct',pi:'tabPI',skill:'tabSkills',moon:'tabCorp',order:'tabOrders',contract:'tabAcct',fuel:'tabCorp'};
 const TL_NAME={jobs:'Job',pi:'Planet',skill:'Skill',moon:'Moon',order:'Order',contract:'Contract',fuel:'Fuel'};
@@ -2196,8 +2215,8 @@ function renderTimeline(){
   for(const j of PI.jobs||[]){const e=new Date(j.end_date).getTime();if(e<now-day)continue;add('jobs',e,(ACT[j.activity_id]||'Job')+': '+(S.names[j.product_type_id]||S.names[j.blueprint_type_id]||'job')+(j.runs>1?' ×'+j.runs:''),ownerName(j.owner))}
   for(const [id,d] of PI.data){
     for(const c of d.colonies||[])for(const p of c.pins||[])if(p.extractor_details&&p.expiry_time){const e=new Date(p.expiry_time).getTime();if(e<now-2*day)continue;add('pi',e,'Extractor stops on '+(S.locs?.[c.planet_id]?.n||'a planet')+' ('+(S.names[p.extractor_details.product_type_id]||'extraction')+')',ownerName(id))}
-    if(d.queueOk)for(const q of d.queue||[])if(q.finish_date){const e=new Date(q.finish_date).getTime();if(e<now)continue;add('skill',e,(S.names[q.skill_id]||'Skill')+' '+ROMAN[q.finished_level]+' trained',ownerName(id))}
-    if(d.queueOk){const q=(d.queue||[]).filter(x=>x.finish_date).map(x=>new Date(x.finish_date).getTime()).sort((a,b)=>b-a)[0];if(q&&q>now)add('skill',q,'Skill queue runs out',ownerName(id))}
+    const sq=skillQueue(d)||[];for(const q of sq)if(q.end){const e=q.end;if(e<now)continue;add('skill',e,(S.names[q.skill_id]||'Skill')+' '+ROMAN[q.finished_level]+' trained',ownerName(id))}
+    {const last=sq.filter(x=>x.end).map(x=>x.end).pop();if(last&&last>now)add('skill',last,'Skill queue runs out',ownerName(id))}
   }
   for(const o of PI.orders||[]){const e=new Date(o.issued).getTime()+o.duration*day;if(e<now)continue;add('order',e,(o.is_buy_order?'Buy':'Sell')+' order expires: '+(S.names[o.type_id]||o.type_id)+' ('+fmt(o.volume_remain)+' left)',ownerName(o.owner))}
   for(const c of PI.contracts||[]){const e=new Date(c.date_expired).getTime();if(e<now)continue;add('contract',e,'Contract expires: '+(c.title||c.type.replace('_',' ')),ownerName(c.owner||c.issuer_id))}
@@ -2457,7 +2476,7 @@ function renderHome(){
   let idle=0;for(const c of PI.chars){const x=PI.summary?.get(c.id)?.slots;if(x)idle+=(x.m[1]-x.m[0])+(x.s[1]-x.s[0])+(x.r[1]-x.r[0])}
   const ords=PI.orders||[];let under=0;try{under=ords.filter(o=>orderStatus(o).t==='under').length}catch(e){}
   let stopped=0,cols=0;for(const d of PI.data.values())for(const c of d.colonies||[]){cols++;for(const pn of c.pins||[])if(pn.extractor_details&&pn.expiry_time&&new Date(pn.expiry_time)<=now)stopped++}
-  let emptyQ=0;for(const c of PI.chars){const d=PI.data.get(c.id);if(d&&d.queueOk&&!(d.queue||[]).some(x=>x.finish_date&&new Date(x.finish_date)>now))emptyQ++}
+  let emptyQ=0;for(const c of PI.chars){const d=PI.data.get(c.id);if(d&&d.queueOk&&!(skillQueue(d)||[]).some(x=>x.end&&x.end>now))emptyQ++}
   const sts=[...(PI.corps||new Map()).values()].flatMap(c=>c.structures||[]),lowF=sts.filter(x=>x.fuel_expires&&(new Date(x.fuel_expires)-now)/day<7).length,atk=sts.filter(x=>isReinforced(x.state)).length;
   const T=[tile(ready,'jobs ready to deliver','tabAcct',ready?'good':''),tile(running,'jobs running','tabAcct'),tile(idle,'idle job slots','tabAcct',idle?'warn':''),
     tile(ords.length,'market orders','tabOrders'),tile(under,'undercut or outbid','tabOrders',under?'bad':'')];
@@ -2719,8 +2738,8 @@ function renderSkills(){
   const F=d.skillsFull,t=$('skq').value.trim().toLowerCase();
   const at5=F.list.filter(x=>x[1]>=5).length;
   $('skSum').innerHTML=[[(F.total/1e6).toFixed(1)+'m','skill points'],[fmt(F.unalloc),'unallocated'],[String(F.list.length),'skills trained'],[String(at5),'at level V']].map(x=>'<div><b style="display:block;font:800 22px/1.1 \'Exo 2\',sans-serif">'+esc(x[0])+'</b><small class="dim">'+esc(x[1])+'</small></div>').join('');
-  const now=Date.now(),q=(d.queue||[]).slice().sort((a,b)=>a.queue_position-b.queue_position);
-  $('skQueue').innerHTML=!d.queueOk?'<p class="dim" style="font-size:13px">Tick "Skill queue" on the Pilots page (and add esi-skills.read_skillqueue.v1 to your CCP app) to see training.</p>':q.length?'<table>'+q.map(x=>{const end=x.finish_date?new Date(x.finish_date).getTime():null;return '<tr><td>'+esc(S.names[x.skill_id]||'Skill')+' '+ROMAN[x.finished_level]+'</td><td class="num">'+(end?(end>now?dur((end-now)/1e3):'done'):'paused')+'</td></tr>'}).join('')+'</table>':'<p class="dim">Nothing in training.</p>';
+  const now=Date.now(),q=skillQueue(d)||[];
+  $('skQueue').innerHTML=!d.queueOk?'<p class="dim" style="font-size:13px">Tick "Skill queue" on the Pilots page (and add esi-skills.read_skillqueue.v1 to your CCP app) to see training.</p>':q.length?'<table>'+q.map(x=>{const end=x.end;return '<tr><td>'+esc(S.names[x.skill_id]||'Skill')+' '+ROMAN[x.finished_level]+'</td><td class="num">'+(end?(end>now?dur((end-now)/1e3):'done'):'paused')+'</td><td class="num dim" style="font-size:12.5px">'+(end&&end>now?new Date(end).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'}):'')+'</td></tr>'}).join('')+'</table>':'<p class="dim">Nothing in training.</p>';
   const have=Object.fromEntries(F.list.map(x=>[x[0],x[1]]));
   $('skAdvice').innerHTML=KEY_SKILLS.map(([n,e])=>{const id=S.byName.get(n);if(!id)return '';const l=have[id]||0;return l<5?'<li><b>'+esc(n)+'</b> '+ROMAN[l]+' → '+ROMAN[l+1]+'<span class="dim" style="font-size:12.5px;display:block">'+esc(e)+'</span></li>':''}).join('')||'<li>All key industry and trade skills are at V.</li>';
   // every published skill in EVE (category 16), with this pilot's levels where trained
