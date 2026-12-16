@@ -299,6 +299,7 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
     </section>
     <section class="card">
       <h2 style="font-size:22px">Data</h2>
+      <div class="srow"><div class="t"><b>Sync pilots every</b><small>How often the app re-reads your pilots from EVE while it runs. "Sync all pilots" on Home syncs right away.</small></div><div class="c"><select id="syncMin"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="0">Only when I click Sync</option></select></div></div>
       <div class="srow"><div class="t"><b>EVE static data</b><small id="dataInfo">Blueprints, names and volumes from CCP.</small></div><div class="c"><button class="ghost" id="resde">Re-download</button></div></div>
       <div class="srow"><div class="t"><b>Data folder</b><small>Settings, pilots, cache and logs live in your user folder under .eve-industry-desk.</small></div><div class="c"><button class="ghost" data-click="logOpen">Open folder</button></div></div>
 
@@ -1889,7 +1890,9 @@ function bindPilot(){
   $('syncBtn').onclick=()=>syncPilot(true).catch(e=>status(e.message));
   $('bpFilter').addEventListener('input',renderBPs);
   $('bpOwner').addEventListener('change',renderBPs);
-  setInterval(()=>{if(PI.chars.length&&!syncing)syncPilot(false).catch(e=>log('error','Auto-sync failed',e))},5*60e3);
+  // automatic pilot sync: every 30 minutes by default (Settings > Data > Sync pilots every)
+  let lastAuto=Date.now();
+  setInterval(()=>{const m=+(S.settings.syncMin??30);if(!m||!PI.chars.length||syncing||Date.now()-lastAuto<m*60e3)return;lastAuto=Date.now();syncPilot(false).catch(e=>log('error','Auto-sync failed',e))},60e3);
   $('bpKind').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){BPV.k=b.dataset.k;renderBPs()}});
   const sortBy=th=>{if(!th)return;const k=th.dataset.s;if(BPV.s===k)BPV.d=-BPV.d;else{BPV.s=k;BPV.d=k==='n'||k==='kind'||k==='own'?1:-1}renderBPs()};
   $('bps').tHead.addEventListener('click',e=>sortBy(e.target.closest('th[data-s]')));
@@ -2458,6 +2461,7 @@ function renderSettings(){
   $('themeSel').value=document.documentElement.dataset.theme||'photon';
   for(const b of $('themeSw').children)b.setAttribute('aria-pressed',b.dataset.th===$('themeSel').value);
   $('zoomSel').value=(S.settings&&S.settings.zoom)||'1';
+  $('syncMin').value=String(S.settings?.syncMin??30);
   $('zoomSel').options[0].text='Auto (now '+Math.round(zoomCur*100)+'%)';
   $('setMini').checked=$('shell').classList.contains('mini');
 }
@@ -2467,6 +2471,7 @@ function bindSettings(){
   $('themeSw').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;$('themeSel').value=b.dataset.th;$('themeSel').dispatchEvent(new Event('change'))};
   $('zoomSel').innerHTML=ZOOMS.map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('');
   $('zoomSel').onchange=()=>{S.settings.zoom=$('zoomSel').value;saveSettings();applyZoom();renderSettings()};
+  $('syncMin').onchange=()=>{S.settings.syncMin=+$('syncMin').value;saveSettings();status($('syncMin').value==='0'?'Pilots sync only when you click Sync':'Pilots sync every '+$('syncMin').selectedOptions[0].text)};
   $('setMini').onchange=()=>{$('shell').classList.toggle('mini',$('setMini').checked);S.settings.railMini=$('setMini').checked;saveSettings()};
   $('settingsView').addEventListener('click',e=>{const b=e.target.closest('[data-click]');if(b)$(b.dataset.click).click()});
   let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(((S.settings&&S.settings.zoom)||'1')==='auto')applyZoom()},200)});

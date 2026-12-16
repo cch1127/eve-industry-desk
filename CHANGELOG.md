@@ -1,5 +1,10 @@
 # Patch notes
 
+## 1.1.10
+
+- Pilots sync every 30 minutes instead of every 5
+- New setting: Sync pilots every 15 min, 30 min, 1 hour or only when you click
+
 ## 1.1.9
 
 - Fixed the corp moon mining ledger (wrong address)
