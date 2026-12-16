@@ -1,7 +1,7 @@
 {
   "name": "eve-industry-desk",
   "productName": "EVE Industry Desk",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "description": "EVE Online industry calculator with five-hub pricing and EVE SSO pilot sync",
   "main": "main.js",
   "author": "EVE Industry Desk",

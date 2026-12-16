@@ -1,5 +1,9 @@
 # Patch notes
 
+## 1.1.7
+
+- Home timers count down live too
+
 ## 1.1.6
 
 - All timers count down live, every second

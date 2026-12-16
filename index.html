@@ -2081,7 +2081,8 @@ const until=t=>dur(Math.max(0,(t-Date.now())/1e3));
 const cdFmt=sec=>{sec=Math.max(0,Math.floor(sec));const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),x=sec%60;return d?d+'d '+h+'h '+m+'m '+x+'s':h?h+'h '+m+'m '+x+'s':m+'m '+x+'s'};
 const cdh=(t,done,pre)=>{t=+new Date(t);const l=(t-Date.now())/1e3;return '<span class="cd" data-t="'+t+'"'+(done?' data-done="'+esc(done)+'"':'')+(pre?' data-pre="'+esc(pre)+'"':'')+'>'+(l>0?esc(pre||'')+cdFmt(l):esc(done||'done'))+'</span>'};
 setInterval(()=>{const now=Date.now();for(const el of document.querySelectorAll('#app>main:not([style*="none"]) .cd, aside .cd')){const l=(+el.dataset.t-now)/1e3;el.textContent=l>0?(el.dataset.pre||'')+cdFmt(l):(el.dataset.done||'done');if(l<=0)el.classList.add('cddone')}},1000);
-function buildSummary(){
+function buildSummary(live){
+  const U=live?(t=>'\u0001'+(+new Date(t))+'\u0002'):until; // Home turns these marks into live countdowns
   const now=Date.now(),day=864e5,cur=nwNow()||{total:0,w:0,a:0,o:0,c:{},corp:0},sec=[];
   const first=NW.hist[0],p24=nwAgo(day)||null,p7=nwAgo(7*day),p30=nwAgo(30*day),pl=S.settings.lastSummaryNW||null;
   // headline
@@ -2118,7 +2119,7 @@ function buildSummary(){
   const byAct={};for(const j of jobs)if(new Date(j.end_date)>now)byAct[ACT[j.activity_id]||'Other']=(byAct[ACT[j.activity_id]||'Other']||0)+1;
   const ind=['Running: '+(Object.entries(byAct).map(([a,n])=>n+' '+a.toLowerCase()).join(', ')||'none')+' · delivered in 24h: '+delivered];
   if(ready.length)ind.push('✅ Ready to deliver ('+ready.length+'): '+ready.slice(0,8).map(j=>nm(j)+' ['+ownerName(j.owner)+']').join(', ')+(ready.length>8?' …':''));
-  if(soon.length)ind.push('⏳ Finishing in 24h: '+soon.slice(0,8).map(j=>nm(j)+' in '+until(new Date(j.end_date))).join(', ')+(soon.length>8?' …':''));
+  if(soon.length)ind.push('⏳ Finishing in 24h: '+soon.slice(0,8).map(j=>nm(j)+' in '+U(new Date(j.end_date))).join(', ')+(soon.length>8?' …':''));
   const idle=[];for(const c of PI.chars){const x=PI.summary?.get(c.id)?.slots;if(!x)continue;const m=x.m[1]-x.m[0],sc=x.s[1]-x.s[0],r=x.r[1]-x.r[0];if(m||sc||r)idle.push(c.name+' '+[m&&m+' build',sc&&sc+' science',r&&r+' reaction'].filter(Boolean).join('/'))}
   ind.push(idle.length?'💤 Idle slots: '+idle.join(' · '):'All job slots busy');
   sec.push({name:'🏭 Industry',lines:ind});
@@ -2136,7 +2137,7 @@ function buildSummary(){
   for(const [id,d] of PI.data)for(const c of d.colonies||[]){cols++;const pn=S.locs?.[c.planet_id]?.n||'planet';
     for(const p of c.pins||[]){for(const x of p.contents||[])store+=x.amount*(S.prices.get(x.type_id)?.jita?.buy||0);
       if(!p.extractor_details||!p.expiry_time)continue;const e=new Date(p.expiry_time).getTime();
-      if(e<=now)stop.push(pn+' ['+ownerName(id)+']');else if(e-now<day)ending.push(pn+' in '+until(e))}}
+      if(e<=now)stop.push(pn+' ['+ownerName(id)+']');else if(e-now<day)ending.push(pn+' in '+U(e))}}
   if(cols)sec.push({name:'🪐 Planetary industry',lines:[cols+(cols===1?' colony':' colonies')+' · storage ≈ '+short(store)+' (Jita buy)',stop.length?'🛑 Stopped extractors ('+stop.length+'): '+stop.slice(0,8).join(', '):'All extractors running',...(ending.length?['⏳ Ending in 24h: '+ending.slice(0,8).join(', ')]:[])]});
   // 7. mining
   const y=(+$('mnYield')?.value||80)/100,hk='jita';let m1=0,v1=0,m7=0,v7=0;const ores=new Map();
@@ -2145,10 +2146,10 @@ function buildSummary(){
   if(m7)sec.push({name:'⛏️ Mining',lines:['Last day: '+fmt(m1)+' m³ ≈ '+short(v1)+' · last 7 days: '+fmt(m7)+' m³ ≈ '+short(v7),'Top ores (7d): '+[...ores].sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t,v])=>(S.names[t]||t)+' '+short(v)).join(', ')]});
   // 8. contracts
   const con=PI.contracts||[];
-  if(con.length)sec.push({name:'📦 Contracts',lines:[con.length+' outstanding: '+con.slice(0,6).map(c=>(c.title||c.type.replace('_',' '))+' ('+short(c.type==='courier'?c.reward:c.price)+', '+until(new Date(c.date_expired))+' left)').join(', ')]});
+  if(con.length)sec.push({name:'📦 Contracts',lines:[con.length+' outstanding: '+con.slice(0,6).map(c=>(c.title||c.type.replace('_',' '))+' ('+short(c.type==='courier'?c.reward:c.price)+', '+U(new Date(c.date_expired))+' left)').join(', ')]});
   // 9. skills
   const sk=[];for(const c of PI.chars){const d=PI.data.get(c.id);if(!d||!d.queueOk)continue;const q=(skillQueue(d)||[]).filter(x=>x.end&&x.end>now);
-    if(!q.length)sk.push('⚠️ '+c.name+': queue empty');else{const fin=q.filter(x=>x.end-now<day);sk.push(c.name+': '+(fin.length?fin.map(x=>(S.names[x.skill_id]||'skill')+' '+ROMAN[x.finished_level]+' in '+until(x.end)).join(', '):'next: '+(S.names[q[0].skill_id]||'skill')+' '+ROMAN[q[0].finished_level]+' in '+until(q[0].end))+' · queue ends in '+until(q[q.length-1].end))}}
+    if(!q.length)sk.push('⚠️ '+c.name+': queue empty');else{const fin=q.filter(x=>x.end-now<day);sk.push(c.name+': '+(fin.length?fin.map(x=>(S.names[x.skill_id]||'skill')+' '+ROMAN[x.finished_level]+' in '+U(x.end)).join(', '):'next: '+(S.names[q[0].skill_id]||'skill')+' '+ROMAN[q[0].finished_level]+' in '+U(q[0].end))+' · queue ends in '+U(q[q.length-1].end))}}
   if(sk.length)sec.push({name:'🎓 Skills',lines:sk});
   // 10. best builds, if a scan has run
   // stock
@@ -2158,12 +2159,12 @@ function buildSummary(){
   const cs=[...(PI.corps||new Map()).values()],sts=cs.flatMap(c=>c.structures||[]);
   if(sts.length){const fd=S.settings.fuelDays||3,lowF=sts.filter(x=>x.fuel_expires&&(new Date(x.fuel_expires)-now)/day<7).sort((a,b)=>new Date(a.fuel_expires)-new Date(b.fuel_expires)),rf=sts.filter(x=>isReinforced(x.state));
     const ln=[sts.length+' structures · '+(rf.length?'⚠️ '+rf.length+' under attack: '+rf.map(x=>(x.name||'structure')+' ('+(STATE[x.state]||x.state)+')').join(', '):'none under attack')];
-    ln.push(lowF.length?'⛽ Fuel under 7 days: '+lowF.slice(0,8).map(x=>(x.name||'structure')+' '+until(new Date(x.fuel_expires))).join(', '):'Fuel OK everywhere (7+ days)');
+    ln.push(lowF.length?'⛽ Fuel under 7 days: '+lowF.slice(0,8).map(x=>(x.name||'structure')+' '+U(new Date(x.fuel_expires))).join(', '):'Fuel OK everywhere (7+ days)');
     const noF=sts.filter(x=>!x.fuel_expires).length;if(noF)ln.push(noF+' structure(s) with no fuel (low power)');
     sec.push({name:'🏰 Corp structures',lines:ln})}
   const exs=cs.flatMap(c=>c.extractions||[]).sort((a,b)=>new Date(a.chunk_arrival_time)-new Date(b.chunk_arrival_time));
   if(exs.length){const ready=exs.filter(e=>new Date(e.chunk_arrival_time)<=now&&new Date(e.natural_decay_time)>now),next=exs.filter(e=>new Date(e.chunk_arrival_time)>now);
-    sec.push({name:'🌕 Moon extractions',lines:[(ready.length?'Ready to fracture: '+ready.map(e=>S.locs?.[e.moon_id]?.n||'moon').join(', '):'None ready right now'),...(next.length?['Next: '+next.slice(0,5).map(e=>(S.locs?.[e.moon_id]?.n||'moon')+' in '+until(new Date(e.chunk_arrival_time))).join(', ')]:[])]})}
+    sec.push({name:'🌕 Moon extractions',lines:[(ready.length?'Ready to fracture: '+ready.map(e=>S.locs?.[e.moon_id]?.n||'moon').join(', '):'None ready right now'),...(next.length?['Next: '+next.slice(0,5).map(e=>(S.locs?.[e.moon_id]?.n||'moon')+' in '+U(new Date(e.chunk_arrival_time))).join(', ')]:[])]})}
   // losses
   if(KM){const mine=new Set(PI.chars.map(c=>c.id));let l1=0,l7=0,n7=0,k7=0;const big=[];
     for(const d of PI.data.values())for(const [id] of d.kms||[]){const k=KM[id];if(!k)continue;const age=now-new Date(k.t);if(age>7*day)continue;
@@ -2460,7 +2461,7 @@ function bindSettings(){
 /* ---------- Home ---------- */
 const homeOn=()=>$('homeView')&&$('homeView').style.display!=='none';
 const HOME_LINK=[[/Net worth|Pilots/,'tabAcct','Pilots'],[/Wallet/,'tabTrade','Trading'],[/Industry/,'tabAcct','Jobs'],[/Market orders/,'tabOrders','Orders'],[/Planetary/,'tabPI','Planets'],[/Mining/,'tabMining','Mining'],[/Contracts/,'tabOrders','Orders'],[/Skills/,'tabSkills','Skills'],[/Stock/,'tabPlan','Production plan'],[/Corp structures|Moon/,'tabCorp','Corp'],[/Losses/,'tabLoss','Kills and losses'],[/Best builds/,'tabScan','What to build']];
-const mdHTML=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|\s)_(.+?)_(?=\s|$)/g,'$1<i>$2</i>');
+const mdHTML=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|\s)_(.+?)_(?=\s|$)/g,'$1<i>$2</i>').replace(/\u0001(\d+)\u0002/g,(_,ms)=>cdh(+ms,'now'));
 function sparkSVG(pts){
   if(pts.length<2)return '<p class="dim" style="font-size:13px;margin:0">Net worth history builds up from now, one snapshot an hour. The chart appears after the second one.</p>';
   const w=640,h=150,xs=pts.map(p=>p.t),ys=pts.map(p=>p.total),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),sy=y1-y0||1;
@@ -2476,7 +2477,7 @@ function renderHome(){
     $('homeHero').innerHTML='<div><div class="hi">'+greet+', capsuleer</div><div class="nw" style="font-size:34px">Welcome to EVE Industry Desk</div><p class="dim" style="margin:6px 0 0;max-width:640px">Log in with your EVE characters to see net worth, jobs, orders, planets and skills for all of them here. Prices, build costs and hauling deals work without logging in.</p><div class="acts"><button data-go="tabAcct">Log in with EVE Online</button><button class="ghost" data-go="tabBuild">Price a build</button><button class="ghost" data-go="tabHubs">Check hub prices</button></div></div><div></div>';
     $('homeTiles').innerHTML='';$('homeGrid').innerHTML='';return;
   }
-  let b;try{b=buildSummary()}catch(e){log('warn','Home overview failed',e);b={sections:[],snap:nwNow()||{total:0}}}
+  let b;try{b=buildSummary(true)}catch(e){log('warn','Home overview failed',e);b={sections:[],snap:nwNow()||{total:0}}}
   const now=Date.now(),day=864e5,cur=b.snap||{total:0},d24=delta(cur,nwAgo(day)||null,'total'),d7=delta(cur,nwAgo(7*day)||null,'total');
   const lead=PI.chars.find(c=>c.id===PI.active)||PI.chars[0];
   const dl=(d,l)=>d?'<span class="'+(d.v<0?'neg':'pos')+'">'+arrow(d)+dtxt(d)+'</span> <span class="dim">'+l+'</span>':'';
