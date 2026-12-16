@@ -58,7 +58,6 @@
 
 - Uninstall deletes all app data
 - Uninstall button in the app
-- Patch notes on each release
 
 ## 1.0.0
 
