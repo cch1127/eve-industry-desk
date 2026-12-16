@@ -243,24 +243,25 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
 
   <main id="homeView" style="display:none">
     <style>
-    #homeView{max-width:1500px}
-    .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px;align-items:center}
-    @media(max-width:1100px){.hero{grid-template-columns:minmax(0,1fr)}}
+    .hero{display:grid;grid-template-columns:minmax(340px,1fr) minmax(0,1.5fr);gap:28px;align-items:center}
+    @media(max-width:1000px){.hero{grid-template-columns:minmax(0,1fr)}}
     .hero .hi{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
     .hero .nw{font:700 44px/1.05 "Exo 2",Inter,sans-serif;margin:6px 0 4px;font-variant-numeric:tabular-nums;color:var(--ink)}
     .hero .nw small{font-size:18px;color:var(--dim);font-weight:500;margin-left:6px}
     .hero .dl{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
     .hero .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-    .spark{width:100%;height:110px;display:block}
+    .spark{width:100%;height:150px;display:block}
     .spark .ln{fill:none;stroke:var(--teal);stroke-width:2}.spark .ar{fill:var(--teal);opacity:.12}
-    .htiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+    .htiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
     .htile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 16px;font-weight:400}
     .htile b{font:700 28px/1.1 "Exo 2",Inter,sans-serif;font-variant-numeric:tabular-nums}
     .htile span{font-size:12.5px;color:var(--dim);letter-spacing:.04em}
     .htile.warn b{color:var(--warn)}.htile.bad b{color:var(--neg)}.htile.good b{color:var(--pos)}
     html:not([data-theme=classic]) .htile{background:var(--panel);border:1px solid var(--line)}
     html:not([data-theme=classic]) .htile:hover{border-color:color-mix(in srgb,var(--teal) 60%,transparent);background:var(--panel)}
-    .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+    .hgrid{columns:400px;column-gap:18px}
+    .hgrid .card{break-inside:avoid;display:block;margin:0 0 18px}
+    #homeGrid{margin-bottom:-18px}
     .hgrid .card h3{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
     .hgrid .card h3 button{margin-left:auto;padding:3px 10px;font-size:12px;text-transform:none;letter-spacing:0}
     .hgrid ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14px}
@@ -2025,7 +2026,7 @@ const HOME_LINK=[[/Net worth|Pilots/,'tabAcct','Pilot'],[/Wallet/,'tabTrade','Tr
 const mdHTML=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|\s)_(.+?)_(?=\s|$)/g,'$1<i>$2</i>');
 function sparkSVG(pts){
   if(pts.length<2)return '<p class="dim" style="font-size:13px;margin:0">Net worth history builds up from now, one snapshot an hour. The chart appears after the second one.</p>';
-  const w=420,h=110,xs=pts.map(p=>p.t),ys=pts.map(p=>p.total),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),sy=y1-y0||1;
+  const w=640,h=150,xs=pts.map(p=>p.t),ys=pts.map(p=>p.total),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),sy=y1-y0||1;
   const X=t=>(t-x0)/(x1-x0||1)*(w-4)+2,Y=v=>h-6-(v-y0)/sy*(h-16);
   const line=pts.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p.total).toFixed(1)).join(' ');
   return '<svg class="spark" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" role="img" aria-label="Net worth, last 30 days"><path class="ar" d="'+line+' L'+X(x1).toFixed(1)+' '+h+' L'+X(x0).toFixed(1)+' '+h+' Z"/><path class="ln" d="'+line+'"/></svg><div class="dim" style="display:flex;justify-content:space-between;font-size:11.5px"><span>'+esc(ago(x0))+'</span><span>low '+short(y0)+' · high '+short(y1)+'</span><span>now</span></div>';

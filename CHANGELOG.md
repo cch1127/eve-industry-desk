@@ -1,5 +1,9 @@
 # Patch notes
 
+## 1.0.3
+
+- **Home fills the screen.** Detail cards now stack tightly in columns instead of leaving gaps beside taller cards, Home uses the full window width, the tiles stretch across the row, and the net worth chart is larger.
+
 ## 1.0.2
 
 - **New Home page.** The app now opens on an overview of all your pilots: total net worth with 24-hour and 7-day change and a 30-day chart, tiles for jobs ready, jobs running, idle slots, orders, undercuts, stopped PI extractors, empty skill queues and corp structure alerts, plus detail cards for industry, market, planets, skills, mining, corp and losses. Every tile and card opens the matching page.
