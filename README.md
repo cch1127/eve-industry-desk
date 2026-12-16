@@ -22,24 +22,27 @@ Needs Node.js LTS. `npm install`, then `npm start` to run, or `npm run build:ins
 
 | Tab | What it does |
 |---|---|
+| Home | Overview of all pilots: net worth, jobs, orders, planets, skills |
+| Timeline | Everything coming up: jobs, planets, skills, moon chunks, orders, contracts, fuel |
 | Build | Profit for one product at every hub, materials, build-or-buy for components, invention with decryptors, add to plan |
 | Scanner | Ranks everything you can build by ISK/hour, with 30-day trade volume |
 | Arbitrage | Hauling deals between hubs after shipping, collateral and every fee, sized by volume and cargo |
 | Plan | Per-hub shopping lists with m³ and courier cost, stock targets, and what each pilot should build next |
-| Hub prices | Any item's prices across the five hubs |
+| Hub prices | Any item's prices across the five hubs, plus a price watchlist with alerts |
 | Assets | Everything your pilots (and corporation) own, where it is, and its value |
 | Orders | Market orders with undercut/outbid checks at their own station, plus contracts |
-| Trading | Real results from your wallet: sales, purchases, fees, profit per item, and real profit per build (30 days) |
+| Trading | Real results from your wallet: sales, purchases, fees, profit per item, real profit per build, and profit over time |
 | Planets | Colonies, extractor timers, factories, storage, and PI product profit |
-| Skills | Skills by group, training queue, skills worth training, comparison across pilots |
+| Skills | Every skill by group, training queue, skill plan with training times, comparison across pilots |
 | Mining | 30-day mining ledger by pilot, system and ore (ore vs refined value), corp moon drill ledgers |
 | LP store | Best ISK per LP for every corporation you have points with |
 | Fits | Price and build-or-buy saved fittings and pasted doctrines; shopping lists |
 | Corp | Structure fuel, timers and services; moon extraction schedule; ore buyback quotes |
 | Losses | Ship losses and kills with ISK values and zKillboard links |
-| Tools | Market cost calculator (every cost to get an item to market) and reprocess-or-sell |
+| Tools | Price list, market cost calculator, reprocess or sell, research and copying, cargo appraisal, moon scan value |
 | Pilot | Logins, permissions, net worth per pilot, job slots, jobs, blueprints |
 | Notifications | Alerts to Windows, your phone (ntfy, Pushover) and Discord, plus a daily summary |
+| Settings | Theme, interface size, start page, updates, data, backup and restore, uninstall |
 | Logs | Everything the app did, with Copy logs for troubleshooting |
 
 ## Files

@@ -56,6 +56,22 @@ jobs:
           else { gh release edit "v$v" --notes-file "$env:RUNNER_TEMP\notes.md" }
           $global:LASTEXITCODE = 0
 
+      - name: Refresh patch notes on earlier releases from CHANGELOG.md
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $text = Get-Content CHANGELOG.md -Raw
+          foreach ($m in [regex]::Matches($text, "(?ms)^## (\d+\.\d+\.\d+)[^\n]*\n(.*?)(?=^## |\z)")) {
+            $ver = $m.Groups[1].Value
+            gh release view "v$ver" *> $null
+            if ($LASTEXITCODE -eq 0) {
+              Set-Content -Path "$env:RUNNER_TEMP\n.md" -Value $m.Groups[2].Value.Trim() -Encoding utf8
+              gh release edit "v$ver" --notes-file "$env:RUNNER_TEMP\n.md"
+            }
+          }
+          $global:LASTEXITCODE = 0
+
       - run: npm install
 
       - name: Build and publish

@@ -71,7 +71,7 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
 </style>
 <div id="shell">
 <nav id="rail" aria-label="Sections">
-  <div class="grp"><button id="tabHome" aria-selected="false" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><em>Home</em></button></div>
+  <div class="grp"><button id="tabHome" aria-selected="false" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><em>Home</em></button><button id="tabTimeline" aria-selected="false" title="Timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><em>Timeline</em></button></div>
   <div class="grp"><span class="gl">Industry</span><button id="tabBuild" aria-selected="false" title="Build"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 12l-8.5 8.5a2.1 2.1 0 0 1-3-3L12 9"/><path d="M17.6 15L22 10.6"/><path d="M20.9 11.7l-1.3-1.3c-.6-.6-.9-1.4-.9-2.2v-.9L16 4.6A5.6 5.6 0 0 0 12.1 3H9l.9.8A6.2 6.2 0 0 1 12 8.4V10l2 2h2.5l2.3 1.9"/></svg><em>Build</em></button><button id="tabScan" aria-selected="false" title="Scanner"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6.4-6.4"/></svg><em>Scanner</em></button><button id="tabPlan" aria-selected="false" title="Plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></svg><em>Plan</em></button><button id="tabPI" aria-selected="false" title="Planets"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M3.2 16.2c-1.5-2.6 3.6-6.6 9.4-8.6s10.1-1.4 8.8 1.4"/></svg><em>Planets</em></button><button id="tabMining" aria-selected="false" title="Mining"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l9.5-9.5"/><path d="M6.5 6.5c4.5-3.8 10.6-3.4 13.5-.5 2.9 2.9 3.3 9-.5 13.5"/><path d="M12 6l6 6"/></svg><em>Mining</em></button></div>
   <div class="grp"><span class="gl">Market</span><button id="tabHubs" aria-selected="false" title="Hub prices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg><em>Hub prices</em></button><button id="tabArb" aria-selected="false" title="Arbitrage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-4-4"/><path d="M20 16H5l4 4"/></svg><em>Arbitrage</em></button><button id="tabOrders" aria-selected="false" title="Orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><em>Orders</em></button><button id="tabTrade" aria-selected="false" title="Trading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><em>Trading</em></button><button id="tabLP" aria-selected="false" title="LP store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><em>LP store</em></button></div>
   <div class="grp"><span class="gl">Assets</span><button id="tabAssets" aria-selected="false" title="Assets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><em>Assets</em></button><button id="tabFits" aria-selected="false" title="Fits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l4 7v9l-4 4-4-4V9z"/><path d="M8 13l-4 3v3l4-1M16 13l4 3v3l-4-1"/></svg><em>Fits</em></button><button id="tabCorp" aria-selected="false" title="Corp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V6l8-3 8 3v15"/><path d="M9 21v-5h6v5M8 9h.01M12 9h.01M16 9h.01M8 12.5h.01M12 12.5h.01M16 12.5h.01" stroke-width="2.2"/></svg><em>Corp</em></button><button id="tabLoss" aria-selected="false" title="Losses"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5"/></svg><em>Losses</em></button></div>
@@ -275,8 +275,7 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
   </main>
   <main id="settingsView" style="display:none">
     <style>
-    .setgrid{columns:440px;column-gap:18px}
-    .setgrid>.card{break-inside:avoid;display:block;margin:0 0 18px}
+    .setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:18px;align-items:start}
     .srow{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,240px);gap:6px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line2)}
     .srow:last-child{border-bottom:0}
     .srow .t b{display:block;font-weight:600;font-size:14.5px}.srow .t small{display:block;color:var(--dim);font-size:12.5px;margin-top:2px}
@@ -310,6 +309,11 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
       <div class="srow"><div class="t"><b>Pilots and logins</b><small>Add or remove characters and permissions.</small></div><div class="c"><button class="ghost" data-click="tabAcct">Open Pilot page</button></div></div>
       <div class="srow"><div class="t"><b>Notifications</b><small>Windows, phone and Discord alerts, daily summary.</small></div><div class="c"><button class="ghost" data-click="tabNotify">Open Notifications</button></div></div>
     </section>
+    <section class="card" id="bkCard">
+      <h2 style="font-size:22px">Backup</h2>
+      <div class="srow"><div class="t"><b>Save a backup</b><small>Settings, saved jobs, plan, stock targets, watchlist, skill plan, price lists, alerts and notification destinations (including webhook links, so keep the file private). EVE logins are not included.</small></div><div class="c"><button class="ghost" id="bkSave">Save backup…</button></div></div>
+      <div class="srow"><div class="t"><b>Restore a backup</b><small id="bkMsg">Replaces your current settings with the ones in the file, then reloads the app.</small></div><div class="c"><button class="ghost" id="bkOpen">Restore backup…</button></div></div>
+    </section>
     <section class="card" id="wipeCard">
       <h2 style="font-size:22px">Uninstall</h2>
       <p class="dim" style="margin:8px 0 14px">Removes EVE Industry Desk from this PC and deletes everything it stored: every pilot and login token, settings, saved jobs, plans, alerts and webhooks, cached prices and static data, and logs. This can't be undone. Your EVE characters themselves aren't affected; to fully revoke access, also remove the app at <a href="https://community.eveonline.com/support/third-party-applications/" target="_blank" rel="noopener">EVE third-party applications</a>.</p>
@@ -334,6 +338,7 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
         <label class="inl"><input type="checkbox" data-al="stock" checked> Stock below target</label>
         <label class="inl"><input type="checkbox" data-al="corp" checked> Corp fuel, reinforcement, moon chunks</label>
         <label class="inl"><input type="checkbox" data-al="loss" checked> Ship lost</label>
+        <label class="inl"><input type="checkbox" data-al="watch" checked> Price watchlist</label>
         <label class="inl"><input type="checkbox" data-al="tray"> Keep running in the system tray when closed</label>
         <button class="ghost" id="alTest">Send a test alert</button>
       </div>
@@ -361,6 +366,25 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
       <div id="dests"></div>
     </section>
   </main>
+  <main id="timelineView" style="display:none">
+    <style>
+    .tlday{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:14px 0 6px}
+    .tlrow{display:grid;grid-template-columns:90px 120px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line2);cursor:pointer}
+    .tlrow:hover{background:var(--hover)}
+    .tlrow .k{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border:1px solid var(--line);border-radius:var(--r);justify-self:start;color:var(--dim)}
+    .tlrow .k.jobs{color:var(--teal)}.tlrow .k.pi,.tlrow .k.fuel{color:var(--warn)}.tlrow .k.moon{color:#c9a6ff}.tlrow .k.skill{color:var(--pos)}.tlrow .k.order,.tlrow .k.contract{color:var(--ink)}
+    .tlrow .w{font-variant-numeric:tabular-nums;font-size:13px}.tlrow .rel{font-size:12.5px;color:var(--dim);white-space:nowrap}
+    .tlrow.now .w,.tlrow.now .rel{color:var(--pos);font-weight:600}
+    @media(max-width:800px){.tlrow{grid-template-columns:70px minmax(0,1fr) auto}.tlrow .k{display:none}}
+    </style>
+    <section class="card">
+      <div class="bar2"><h2 style="font-size:24px;margin-right:auto">Timeline</h2>
+        <select id="tlRange" style="width:auto"><option value="1">Next 24 hours</option><option value="3">Next 3 days</option><option value="7" selected>Next 7 days</option><option value="30">Next 30 days</option></select>
+        <select id="tlKind" style="width:auto"><option value="">Everything</option><option value="jobs">Industry jobs</option><option value="pi">Planets</option><option value="skill">Skills</option><option value="moon">Moon chunks</option><option value="order">Market orders</option><option value="contract">Contracts</option><option value="fuel">Structure fuel</option></select></div>
+      <p class="dim" style="margin:4px 0 0;font-size:13px">Everything that finishes or runs out across all your pilots, soonest first. Click a row to open its page.</p>
+    </section>
+    <section class="card"><div id="tlOut"></div></section>
+  </main>
   <main id="hubsView" style="display:none">
     <section class="card">
       <h2 style="font-size:26px;margin-bottom:10px">Compare an item across hubs</h2>
@@ -372,6 +396,19 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
       <p class="dim" style="font-size:12.5px">Green marks the cheapest place to buy and the best place to sell instantly.</p>
       <div class="bar2" style="margin-top:8px"><h3 style="font-size:16px;margin-right:auto">Price history</h3><select id="hHub2" style="width:auto"></select></div>
       <div class="hchart" id="histHubs"><p class="dim">Pick an item above.</p></div>
+    </section>
+    <section class="card" id="watchCard">
+      <h2 style="font-size:20px;margin-bottom:4px">Price watchlist</h2>
+      <p class="dim" style="margin:0 0 10px;font-size:13px">Get an alert when an item's price at a hub goes below or above your number. Prices are checked every few minutes while the app runs; alerts go to Windows and to phone / Discord destinations with "Price watchlist" ticked on the Notifications page.</p>
+      <div class="opts">
+        <div style="flex:1 1 240px"><label for="wItem">Item</label><div class="srch"><input id="wItem" placeholder="e.g. PLEX, Tritanium" autocomplete="off"><div class="results" id="wRes"></div></div></div>
+        <div><label for="wHub">Hub</label><select id="wHub"></select></div>
+        <div><label for="wSide">Price</label><select id="wSide"><option value="sell">Lowest sell</option><option value="buy">Highest buy</option></select></div>
+        <div><label for="wOp">Alert when</label><select id="wOp"><option value="below">Goes below</option><option value="above">Goes above</option></select></div>
+        <div class="n" style="width:150px"><label for="wPrice">Price (ISK)</label><input id="wPrice" type="number" min="0" step="any"></div>
+        <button id="wAdd">Add to watchlist</button>
+      </div>
+      <div class="scroll"><table id="wTab"></table></div>
     </section>
   </main>
 
@@ -525,6 +562,13 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
       <h2 style="font-size:20px;margin-bottom:8px">Fees and taxes</h2>
       <div class="scroll"><table id="trFees"><thead><tr><th>Type</th><th class="num">Entries</th><th class="num">ISK</th></tr></thead><tbody></tbody></table></div>
     </section>
+    <section class="card" id="pfCard">
+      <div class="bar2"><h2 style="font-size:20px;margin-right:auto">Profit over time</h2>
+        <select id="pfBy" style="width:auto"><option value="week">By week</option><option value="month">By month</option></select>
+        <select id="pfOwner" style="width:auto"><option value="all">All pilots</option></select></div>
+      <p class="dim" style="margin:0 0 10px;font-size:13px">Wallet money in and out by type. EVE only keeps 30 days of wallet history, so the app saves it as it syncs; the chart grows from the first sync onwards.</p>
+      <div id="pfOut"></div>
+    </section>
   </main>
 
   <main id="miningView" style="display:none">
@@ -616,8 +660,16 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
     .wf .h{color:var(--dim);font-size:12px}.wf .t{font-weight:700;border-top:1px solid var(--line);padding-top:6px}
     .wf .bar{grid-column:1/-1;height:4px;background:var(--field);border-radius:2px;margin:-2px 0 4px}.wf .bar i{display:block;height:100%;border-radius:2px;background:var(--teal2)}
     #mcKpi{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px}#mcKpi b{display:block;font:800 24px/1.1 "Exo 2",sans-serif}#mcKpi small{color:var(--dim);font-size:12.5px}
+    .subtabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+    .subtabs button{background:transparent!important;border:1px solid var(--line)!important;box-shadow:none!important;color:var(--dim);padding:7px 14px;font-weight:500}
+    .subtabs button:hover{color:var(--ink);border-color:color-mix(in srgb,var(--teal) 60%,transparent)!important}
+    .subtabs button[aria-selected=true]{color:var(--ink);background:var(--sel)!important;border-color:var(--teal)!important}
+    #toolsView section[data-tool][hidden]{display:none!important}
     </style>
-    <section class="card" id="pl">
+    <div class="subtabs" id="toolTabs" role="tablist">
+      <button data-tool="price">Price list</button><button data-tool="cost">Market cost calculator</button><button data-tool="reproc">Reprocess or sell</button><button data-tool="research">Research and copying</button><button data-tool="appraisal">Cargo appraisal</button><button data-tool="moon">Moon scan value</button>
+    </div>
+    <section class="card" data-tool="price" id="pl">
       <div class="bar2"><h2 style="font-size:24px;margin-right:auto">Price list</h2><select id="pzSaved" style="width:auto"></select><button class="ghost" id="pzSave">Save list</button><button class="ghost" id="pzDel">Delete</button></div>
       <p class="dim" style="margin:0 0 10px;font-size:13.5px">What to charge per item after shipping and your markup. Paste items copied from EVE (or "name quantity" per line). Price = (cost + shipping) × (1 + markup), grossed up so your sales tax and broker fee at the destination are covered, then rounded up to a price EVE accepts.</p>
       <div class="opts">
@@ -636,7 +688,7 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
       <div class="scroll"><table id="pzTab"></table></div>
     </section>
 
-    <section class="card" id="mc">
+    <section class="card" data-tool="cost" id="mc">
       <h2 style="font-size:24px;margin-bottom:4px">Market cost calculator</h2>
       <p class="dim" style="margin:0 0 10px;font-size:13.5px">Every cost between getting an item and selling it: purchase or build cost, broker fees, shipping, collateral, sales tax, price updates, risk and capital. Gives your break-even price, the price for your target margin, and profit at today's market.</p>
       <div class="grid">
@@ -672,13 +724,13 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
       </div>
       <p class="dim" style="font-size:12.5px;margin:10px 0 0">Broker fee and sales tax default to your builder pilot's skills and standings at the chosen hub. For a player structure, enter its broker fee. Price-update fees vary with skills and how much you change the price, so set the % to match what you pay.</p>
     </section>
-    <section class="card">
+    <section class="card" data-tool="cost">
       <div id="mcKpi"><p class="dim">Pick an item to see its full cost.</p></div>
       <div class="hchart" id="histMc" style="margin-bottom:14px"></div>
       <div id="mcOut"><div id="mcWf"></div><div><h3 style="font-size:15px;margin:0 0 8px;color:var(--teal)">Same deal at every hub</h3><div class="scroll"><table id="mcHubs"></table></div></div></div>
     </section>
 
-    <section class="card">
+    <section class="card" data-tool="reproc">
       <h2 style="font-size:24px;margin-bottom:4px">Reprocess or sell?</h2>
       <p class="dim" style="margin:0 0 10px;font-size:13.5px">Paste items copied from your EVE inventory (select items, Ctrl+C) or type "name quantity" per line. Compares selling each item with reprocessing it and selling the minerals.</p>
       <div class="opts">
@@ -690,7 +742,47 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
       <textarea id="rpIn" rows="7" style="width:100%;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:10px;font:14px/1.5 Consolas,monospace;color:var(--ink)" placeholder="Veldspar	12000&#10;Scordite 5000&#10;Light Neutron Blaster I 14"></textarea>
       <p class="dim" style="font-size:12.5px;margin:6px 0 0">Yield: about 50% in an NPC station before skills, roughly 70 to 90% in a refining structure with good skills and implants. Enter the figure EVE shows you in the reprocessing window.</p>
     </section>
-    <section class="card"><div id="rpSum" style="display:flex;gap:28px;flex-wrap:wrap;margin:0 0 12px"></div><div class="scroll"><table id="rpTab"><thead></thead><tbody></tbody></table></div></section>
+    <section class="card" data-tool="reproc"><div id="rpSum" style="display:flex;gap:28px;flex-wrap:wrap;margin:0 0 12px"></div><div class="scroll"><table id="rpTab"><thead></thead><tbody></tbody></table></div></section>
+    <section class="card" data-tool="research" id="rcCard">
+      <h2 style="font-size:20px;margin-bottom:4px">Research and copying</h2>
+      <p class="dim" style="margin:0 0 10px;font-size:13px">Time and cost to research a blueprint's material (ME) and time (TE) efficiency or make copies, at your Build-page system and structure with your skills (Metallurgy, Research, Science, Advanced Industry), and whether the ME research pays for itself.</p>
+      <div class="opts">
+        <div style="flex:1 1 260px"><label for="rcItem">Product or blueprint</label><div class="srch"><input id="rcItem" placeholder="e.g. Hammerhead II" autocomplete="off"><div class="results" id="rcRes"></div></div></div>
+        <div class="n" style="width:90px"><label for="rcMe0">ME now</label><input id="rcMe0" type="number" min="0" max="10" value="0"></div>
+        <div class="n" style="width:90px"><label for="rcMe1">ME target</label><input id="rcMe1" type="number" min="0" max="10" value="10"></div>
+        <div class="n" style="width:90px"><label for="rcTe0">TE now</label><input id="rcTe0" type="number" min="0" max="20" step="2" value="0"></div>
+        <div class="n" style="width:90px"><label for="rcTe1">TE target</label><input id="rcTe1" type="number" min="0" max="20" step="2" value="20"></div>
+        <div class="n" style="width:100px"><label for="rcCopies">Copies</label><input id="rcCopies" type="number" min="0" value="0"></div>
+        <div class="n" style="width:110px"><label for="rcCRuns">Runs per copy</label><input id="rcCRuns" type="number" min="1" value="10"></div>
+        <div class="n" style="width:140px"><label for="rcPlan">Runs you'll build</label><input id="rcPlan" type="number" min="0" value="100"></div>
+      </div>
+      <div id="rcOut"></div>
+    </section>
+    <section class="card" data-tool="appraisal" id="apCard">
+      <h2 style="font-size:20px;margin-bottom:4px">Cargo appraisal</h2>
+      <p class="dim" style="margin:0 0 10px;font-size:13px">Paste a cargo hold, contract or loot list copied from EVE ("name quantity" per line also works) to see what it's worth at every hub, and a buyback offer.</p>
+      <textarea id="apIn" rows="6" style="width:100%;font:13px/1.4 ui-monospace,Consolas,monospace;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px" placeholder="Tritanium	100000&#10;Hammerhead II	20"></textarea>
+      <div class="opts" style="margin-top:10px">
+        <div class="n" style="width:130px"><label for="apPct">Buyback %</label><input id="apPct" type="number" min="0" max="200" value="90"></div>
+        <div><label for="apHub">Buyback at</label><select id="apHub"></select></div>
+        <div><label for="apBasis">Buyback price</label><select id="apBasis"><option value="buy">Highest buy</option><option value="sell">Lowest sell</option><option value="split">Split (between)</option></select></div>
+        <button id="apGo">Appraise</button><button class="ghost" id="apCopy">Copy result</button>
+      </div>
+      <div id="apOut"></div>
+    </section>
+    <section class="card" data-tool="moon" id="mvCard">
+      <h2 style="font-size:20px;margin-bottom:4px">Moon scan value</h2>
+      <p class="dim" style="margin:0 0 10px;font-size:13px">Paste the result of a moon survey scan (Probe Scanner &gt; copy). Value is the better of selling the ore or its reprocessed minerals at the hub you pick.</p>
+      <textarea id="mvIn" rows="6" style="width:100%;font:13px/1.4 ui-monospace,Consolas,monospace;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px" placeholder="Jita IV - Moon 4&#10;	Bitumens	0.3	45492	30000142	40009077	40009082"></textarea>
+      <div class="opts" style="margin-top:10px">
+        <div class="n" style="width:140px"><label for="mvRate">m³ per hour</label><input id="mvRate" type="number" min="1" value="30000"></div>
+        <div class="n" style="width:130px"><label for="mvDays">Extraction days</label><input id="mvDays" type="number" min="1" max="56" step="0.5" value="7"></div>
+        <div class="n" style="width:130px"><label for="mvYield">Refine yield %</label><input id="mvYield" type="number" min="1" max="100" step="0.1" value="80"></div>
+        <div><label for="mvHub">Hub</label><select id="mvHub"></select></div>
+        <button id="mvGo">Value moons</button>
+      </div>
+      <div id="mvOut"></div>
+    </section>
   </main>
 
   <main id="piView" style="display:none">
@@ -741,6 +833,17 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
         <h2 style="font-size:18px;margin:16px 0 8px">Train these for more ISK</h2><ul id="skAdvice" style="padding-left:18px;margin:0"></ul></section>
       <section class="card"><div id="skGroups"></div></section>
     </div>
+    <section class="card" id="spCard">
+      <div class="bar2"><h2 style="font-size:20px;margin-right:auto">Skill plan</h2><span class="dim" id="spAttr" style="font-size:13px"></span></div>
+      <p class="dim" style="margin:0 0 10px;font-size:13px">Add skills and the plan fills in prerequisites and works out training time for the pilot picked above, from their attributes (Omega training speed). Use "Add what this build needs" to plan towards the product open on the Build page.</p>
+      <div class="opts">
+        <div style="flex:1 1 260px"><label for="spItem">Skill</label><div class="srch"><input id="spItem" placeholder="e.g. Mechanical Engineering" autocomplete="off"><div class="results" id="spRes"></div></div></div>
+        <div><label for="spLvl">Level</label><select id="spLvl"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></div>
+        <div class="n" style="width:130px"><label for="spImp">Implant bonus</label><select id="spImp"><option value="0">None</option><option value="1">+1 all</option><option value="2">+2 all</option><option value="3">+3 all</option><option value="4">+4 all</option><option value="5">+5 all</option></select></div>
+        <button id="spAdd">Add to plan</button><button class="ghost" id="spBuild">Add what this build needs</button><button class="ghost" id="spCopy">Copy plan</button><button class="ghost" id="spClear">Clear</button>
+      </div>
+      <div class="scroll"><table id="spTab"></table></div>
+    </section>
     <section class="card" id="skCompareCard"><h2 style="font-size:18px;margin-bottom:8px">Key skills across pilots</h2><div class="scroll"><table id="skCompare"></table></div></section>
   </main>
 
@@ -1038,7 +1141,7 @@ function csv(text){
 async function loadSDE(force){
   // CCP's official Static Data Export (sde.evetech.net), boiled down to a small local cache
   let c=await readJ(SDE_CACHE,null),stale=false;
-  if(c&&c.v!==4){if(c.v===3)log('info','Static data needs a one-time refresh for blueprint skills and stargates');c=null}
+  if(c&&c.v!==5){if(c.v===3||c.v===4)log('info','Static data needs a one-time refresh for research times and skill data');c=null}
   if(c&&!force&&!(await fresh(SDE_CACHE,12*36e5))){
     try{const r=await D.http({url:SDE_INDEX});const idx=JSON.parse(r.body);if(idx.buildNumber&&idx.buildNumber!==c.build){stale=true;log('info','New EVE static data build '+idx.buildNumber+' (have '+c.build+')')}
       else await D.fs.writeFile(P(SDE_CACHE),JSON.stringify(c))}
@@ -1062,7 +1165,7 @@ async function loadSDE(force){
   S.byName=new Map();for(const [id,n] of Object.entries(c.names))if(S.pub[id]&&!S.byName.has(n))S.byName.set(n,+id);
   S.schemByOut=new Map();for(const [id,x] of Object.entries(S.schem))if(x.out)S.schemByOut.set(x.out[0],{id:+id,...x});
   S.sysByName=new Map(S.systems.map(x=>[x.n.toLowerCase(),x]));
-  S.bsk=c.bsk||{};S.gateAdj=new Map();for(const [a,b] of c.gates||[]){(S.gateAdj.get(a)||S.gateAdj.set(a,[]).get(a)).push(b);(S.gateAdj.get(b)||S.gateAdj.set(b,[]).get(b)).push(a)}
+  S.bsk=c.bsk||{};S.rsch=c.rsch||{};S.sdog=c.sdog||{};S.gateAdj=new Map();for(const [a,b] of c.gates||[]){(S.gateAdj.get(a)||S.gateAdj.set(a,[]).get(a)).push(b);(S.gateAdj.get(b)||S.gateAdj.set(b,[]).get(b)).push(a)}
   $('syslist').innerHTML=S.systems.filter(x=>x.id<31000000).map(x=>'<option value="'+esc(x.n)+'">').join('');
   prodList=allList=bp2prod=null;
   log('info','Static data build '+c.build+': '+S.products.size+' buildable items, '+Object.keys(c.names).length+' item names, '+S.systems.length+' systems');
@@ -1537,7 +1640,7 @@ async function syncChar(ch,force,label){
       try{return all?await authAll(ch,path):await authGet(ch,path)}catch(e){console.warn(ch.name+' '+path,e);return null}};
     const base='/characters/'+ch.id;
     const since=Date.now()-30*864e5;
-    const [skills,bps,jobs,assets,wallet,stand,orders,queue,planets,contracts,tx,journal,pub,mining,lp,fits,kms]=await Promise.all([
+    const [skills,bps,jobs,assets,wallet,stand,orders,queue,planets,contracts,tx,journal,pub,mining,lp,fits,kms,attrs]=await Promise.all([
       g(base+'/skills',0,'esi-skills.read_skills.v1'),g(base+'/blueprints',1,'esi-characters.read_blueprints.v1'),
       g(base+'/industry/jobs?include_completed=true',0,'esi-industry.read_character_jobs.v1'),g(base+'/assets',1,'esi-assets.read_assets.v1'),
       g(base+'/wallet',0,'esi-wallet.read_character_wallet.v1'),g(base+'/standings',0,'esi-characters.read_standings.v1'),
@@ -1545,7 +1648,8 @@ async function syncChar(ch,force,label){
       g(base+'/planets',0,'esi-planets.manage_planets.v1'),g(base+'/contracts',1,'esi-contracts.read_character_contracts.v1'),
       g(base+'/wallet/transactions',0,'esi-wallet.read_character_wallet.v1'),g(base+'/wallet/journal',1,'esi-wallet.read_character_wallet.v1'),
       esi(base).catch(()=>null),g(base+'/mining',1,'esi-industry.read_character_mining.v1'),
-      g(base+'/loyalty/points',0,'esi-characters.read_loyalty.v1'),g(base+'/fittings',0,'esi-fittings.read_fittings.v1'),g(base+'/killmails/recent',1,'esi-killmails.read_killmails.v1')]);
+      g(base+'/loyalty/points',0,'esi-characters.read_loyalty.v1'),g(base+'/fittings',0,'esi-fittings.read_fittings.v1'),g(base+'/killmails/recent',1,'esi-killmails.read_killmails.v1'),
+      g(base+'/attributes',0,'esi-skills.read_skills.v1')]);
     if(kms)try{await killmailDetails(kms)}catch(e){log('warn','Killmail details',e)}
     // planet details (pins, extractors, storage)
     let colonies=null;
@@ -1557,6 +1661,7 @@ async function syncChar(ch,force,label){
       corp:pub?.corporation_id||d?.corp||null,
       skills:skills?Object.fromEntries(skills.skills.map(x=>[x.skill_id,x.active_skill_level])):d?.skills||null,
       skillsFull:skills?{total:skills.total_sp,unalloc:skills.unallocated_sp||0,list:skills.skills.map(x=>[x.skill_id,x.active_skill_level,x.trained_skill_level,x.skillpoints_in_skill])}:d?.skillsFull||null,
+      attrs:attrs||d?.attrs||null,
       queue:queue||d?.queue||[],queueOk:!!queue||(!!d?.queueOk&&hasScope(ch,'esi-skills.read_skillqueue.v1')),
       bps:bps||d?.bps||[],
       jobs:allJobs?allJobs.filter(j=>j.status==='active'||j.status==='paused'||j.status==='ready'):d?.jobs||[],
@@ -1697,6 +1802,7 @@ function fillOwnerSelects(){
     el.innerHTML=opts+(withCorp?corpOpts:'');el.value=[...el.options].some(o=>o.value===v)?v:(id==='skOwner'&&PI.active?String(PI.active):'all');el.hidden=PI.chars.length<2&&!(withCorp&&corpOpts)}
 }
 function renderAcct(){
+  mergeJournal();
   if(homeOn())setTimeout(renderHome,0);
   const sum=PI.summary||new Map(),list=PI.chars.map(c=>({c,x:sum.get(c.id)})).sort((a,b)=>(b.x?.total||0)-(a.x?.total||0));
   const T=list.reduce((t,{x})=>{if(x){t.w+=x.wallet||0;t.a+=x.assets;t.o+=x.sellV+x.escrow;t.j+=x.jobs}return t},{w:0,a:0,o:0,j:0});
@@ -1911,7 +2017,7 @@ function renderAssets(){
 }
 
 /* ---------- alerts ---------- */
-const AL={on:{jobs:true,orders:true,pi:true,stock:true,corp:true,loss:true,tray:false},seen:new Set()};
+const AL={on:{jobs:true,orders:true,pi:true,stock:true,corp:true,loss:true,watch:true,tray:false},seen:new Set()};
 function loadAlerts(){
   Object.assign(AL.on,S.settings.alerts||{});AL.seen=new Set(S.settings.alertSeen||[]);AL.prime=!S.settings.alertSeen;
   for(const el of document.querySelectorAll('#alertOpts [data-al]'))el.checked=!!AL.on[el.dataset.al];
@@ -1925,8 +2031,8 @@ function alertOnce(key,title,body,kind){if(AL.seen.has(key))return;if(AL.prime){
 const wants=kind=>AL.on[kind]||dests().some(d=>d[kind]);
 
 /* ---------- Discord, ntfy and Pushover ---------- */
-const DCOL={jobs:0x3fc1c9,orders:0xff6b57,pi:0xf0c35a,stock:0xf0c35a,corp:0xff6b57,loss:0xff6b57,summary:0x53d2a5,test:0x8a9bab};
-const NTAG={jobs:['factory'],orders:['chart_with_downwards_trend'],pi:['earth_americas'],stock:['package'],corp:['warning','fuelpump'],loss:['boom'],summary:['bar_chart'],test:['white_check_mark']};
+const DCOL={watch:0x80b4e8,jobs:0x3fc1c9,orders:0xff6b57,pi:0xf0c35a,stock:0xf0c35a,corp:0xff6b57,loss:0xff6b57,summary:0x53d2a5,test:0x8a9bab};
+const NTAG={watch:['eyes'],jobs:['factory'],orders:['chart_with_downwards_trend'],pi:['earth_americas'],stock:['package'],corp:['warning','fuelpump'],loss:['boom'],summary:['bar_chart'],test:['white_check_mark']};
 const dests=()=>S.settings.dests||(S.settings.dests=[]);
 let pushQ=Promise.resolve();
 function pushTo(d,title,body,kind){
@@ -2067,6 +2173,230 @@ function buildSummary(){
   const compact=('Net worth '+short(cur.total)+(d24?' '+dtxt(d24)+' 24h':'')+'\n'+sec.slice(1).map(x=>x.name.replace(/^\S+ /,'')+': '+x.lines[0].replace(/\*\*/g,'')).join('\n')).slice(0,1020);
   return {headline:head,sections:sec,compact,snap:cur};
 }
+
+/* ---------- price watchlist ---------- */
+const watches=()=>S.settings.watch||(S.settings.watch=[]);
+let WPICK=null,wLast=0;
+const wPrice=w=>{const p=S.prices.get(w.id)?.[w.hub];return p?p[w.side]:null};
+const wHit=(w,v)=>v!=null&&(w.op==='below'?v<w.price:v>w.price);
+function renderWatch(){
+  if(!$('wTab'))return;const list=watches(),hub=k=>HUBS.find(h=>h.k===k)?.n||k;
+  $('wTab').innerHTML=list.length?'<thead><tr><th>Item</th><th>Hub</th><th>Watching</th><th class="num">Now</th><th class="num">Your price</th><th>Status</th><th></th></tr></thead><tbody>'+list.map((w,i)=>{const v=wPrice(w),hit=wHit(w,v);
+    return '<tr><td>'+esc(S.names[w.id]||w.id)+'</td><td>'+esc(hub(w.hub))+'</td><td>'+(w.side==='sell'?'lowest sell':'highest buy')+' '+(w.op==='below'?'below':'above')+'</td><td class="num">'+(v==null?'—':fmt2(v))+'</td><td class="num">'+fmt2(w.price)+'</td><td class="'+(hit?'pos':'dim')+'">'+(v==null?'checking…':hit?'✓ triggered':'waiting')+'</td><td><button class="ghost" data-wrm="'+i+'" style="padding:4px 10px;font-size:13px">Remove</button></td></tr>'}).join('')+'</tbody>':'<tbody><tr><td class="dim">Nothing on your watchlist yet.</td></tr></tbody>';
+}
+async function checkWatch(force){
+  const list=watches();if(!list.length)return;const now=Date.now();if(!force&&now-wLast<5*60e3)return;wLast=now;
+  try{await prices(list.map(w=>w.id),true)}catch(e){log('warn','Watchlist prices',e);return}
+  const day=new Date().toDateString();
+  for(const w of list){const v=wPrice(w);if(!wHit(w,v))continue;const hub=HUBS.find(h=>h.k===w.hub)?.n||w.hub;
+    alertOnce('watch:'+w.id+':'+w.hub+':'+w.side+':'+w.op+':'+w.price+':'+day,(S.names[w.id]||'Item')+' '+(w.op==='below'?'below ':'above ')+short(w.price)+' at '+hub.split(' ')[0],
+      (w.side==='sell'?'Lowest sell ':'Highest buy ')+fmt2(v)+' ISK at '+hub+' (your price '+fmt2(w.price)+')','watch')}
+  if($('hubsView').style.display!=='none')renderWatch();
+}
+
+/* ---------- timeline ---------- */
+const TL_TAB={jobs:'tabAcct',pi:'tabPI',skill:'tabSkills',moon:'tabCorp',order:'tabOrders',contract:'tabAcct',fuel:'tabCorp'};
+const TL_NAME={jobs:'Job',pi:'Planet',skill:'Skill',moon:'Moon',order:'Order',contract:'Contract',fuel:'Fuel'};
+function renderTimeline(){
+  const now=Date.now(),day=864e5,lim=now+(+$('tlRange').value||7)*day,want=$('tlKind').value,ev=[];
+  const add=(k,t,txt,who)=>{if(!t||isNaN(t))return;if(t>lim)return;if(want&&want!==k)return;ev.push({k,t,txt,who})};
+  for(const j of PI.jobs||[]){const e=new Date(j.end_date).getTime();if(e<now-day)continue;add('jobs',e,(ACT[j.activity_id]||'Job')+': '+(S.names[j.product_type_id]||S.names[j.blueprint_type_id]||'job')+(j.runs>1?' ×'+j.runs:''),ownerName(j.owner))}
+  for(const [id,d] of PI.data){
+    for(const c of d.colonies||[])for(const p of c.pins||[])if(p.extractor_details&&p.expiry_time){const e=new Date(p.expiry_time).getTime();if(e<now-2*day)continue;add('pi',e,'Extractor stops on '+(S.locs?.[c.planet_id]?.n||'a planet')+' ('+(S.names[p.extractor_details.product_type_id]||'extraction')+')',ownerName(id))}
+    if(d.queueOk)for(const q of d.queue||[])if(q.finish_date){const e=new Date(q.finish_date).getTime();if(e<now)continue;add('skill',e,(S.names[q.skill_id]||'Skill')+' '+ROMAN[q.finished_level]+' trained',ownerName(id))}
+    if(d.queueOk){const q=(d.queue||[]).filter(x=>x.finish_date).map(x=>new Date(x.finish_date).getTime()).sort((a,b)=>b-a)[0];if(q&&q>now)add('skill',q,'Skill queue runs out',ownerName(id))}
+  }
+  for(const o of PI.orders||[]){const e=new Date(o.issued).getTime()+o.duration*day;if(e<now)continue;add('order',e,(o.is_buy_order?'Buy':'Sell')+' order expires: '+(S.names[o.type_id]||o.type_id)+' ('+fmt(o.volume_remain)+' left)',ownerName(o.owner))}
+  for(const c of PI.contracts||[]){const e=new Date(c.date_expired).getTime();if(e<now)continue;add('contract',e,'Contract expires: '+(c.title||c.type.replace('_',' ')),ownerName(c.owner||c.issuer_id))}
+  for(const cp of (PI.corps||new Map()).values()){
+    for(const x of cp.structures||[])if(x.fuel_expires){const e=new Date(x.fuel_expires).getTime();if(e<now-day)continue;add('fuel',e,'Fuel runs out: '+(x.name||'structure'),cp.label)}
+    for(const e of cp.extractions||[]){const a=new Date(e.chunk_arrival_time).getTime(),moon=S.locs?.[e.moon_id]?.n||'moon';if(a>=now-day)add('moon',a,'Moon chunk arrives: '+moon,cp.label);const dcy=new Date(e.natural_decay_time).getTime();if(dcy>=now)add('moon',dcy,'Chunk auto-fractures: '+moon,cp.label)}}
+  ev.sort((a,b)=>a.t-b.t);
+  if(!ev.length){$('tlOut').innerHTML='<p class="dim">'+(PI.chars.length?'Nothing coming up in this range.':'Log in with your pilots to see their jobs, planets, skills and more here.')+'</p>';return}
+  let lastDay='',html='';const today=new Date().toDateString(),tmr=new Date(now+day).toDateString();
+  for(const e of ev){const dt=new Date(e.t),dk=e.t<=now?'Ready now':dt.toDateString()===today?'Today':dt.toDateString()===tmr?'Tomorrow':dt.toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'});
+    if(dk!==lastDay){html+='<div class="tlday">'+esc(dk)+'</div>';lastDay=dk}
+    html+='<div class="tlrow'+(e.t<=now?' now':'')+'" data-go="'+TL_TAB[e.k]+'"><span class="w">'+(e.t<=now?'Done':dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))+'</span><span class="k '+e.k+'">'+TL_NAME[e.k]+'</span><span>'+esc(e.txt)+(e.who?' <span class="dim" style="font-size:12.5px">· '+esc(e.who)+'</span>':'')+'</span><span class="rel">'+(e.t<=now?ago(e.t):'in '+until(e.t))+'</span></div>'}
+  $('tlOut').innerHTML=html;
+}
+
+/* ---------- skill plan ---------- */
+const ATTR={164:'charisma',165:'intelligence',166:'memory',167:'perception',168:'willpower'};
+const spAt=(rank,l)=>l<=0?0:Math.ceil(250*rank*Math.pow(2,2.5*(l-1)));
+const splan=()=>S.settings.skillPlan||(S.settings.skillPlan=[]);
+let SPPICK=null;
+function spPilot(){let ow=$('skOwner').value;if(ow==='all'||!ow)ow=String(PI.active||'');const ch=PI.chars.find(c=>String(c.id)===ow);return {ch,d:ch&&PI.data.get(ch.id)}}
+function spAdd(id,lvl,have){ // add a skill level with prerequisites first; have = levels already planned or trained
+  const dg=S.sdog?.[id];if(dg)for(const [pid,pl] of dg[3])spAdd(pid,pl,have);
+  for(let l=(have.get(id)||0)+1;l<=lvl;l++){splan().push({id,lvl:l});have.set(id,l)}
+}
+function spHave(){const {d}=spPilot(),have=new Map();for(const x of d?.skillsFull?.list||[])have.set(x[0],x[2]);for(const p of splan())have.set(p.id,Math.max(have.get(p.id)||0,p.lvl));return have}
+function renderSkillPlan(){
+  if(!$('spTab'))return;const {ch,d}=spPilot(),imp=+$('spImp').value||0;
+  const A=d?.attrs,att=k=>(A?A[ATTR[k]]||17:20)+imp;
+  $('spAttr').textContent=ch?(A?'Attributes: Int '+att(165)+' · Mem '+att(166)+' · Per '+att(167)+' · Wil '+att(168)+' · Cha '+att(164):'Sync '+ch.name+' to read attributes (using 20 each)'):'';
+  const list=splan();if(!list.length){$('spTab').innerHTML='<tbody><tr><td class="dim">Your plan is empty.</td></tr></tbody>';return}
+  if(!S.sdog||!Object.keys(S.sdog).length){$('spTab').innerHTML='<tbody><tr><td class="dim">Skill data is still downloading (Settings > Data > Re-download if this stays).</td></tr></tbody>';return}
+  const cur=new Map(),spIn=new Map();for(const x of d?.skillsFull?.list||[]){cur.set(x[0],x[2]);spIn.set(x[0],x[3])}
+  let t=Date.now(),tot=0,rows='';
+  list.forEach((p,i)=>{const dg=S.sdog[p.id]||[1,165,166,[]],rank=dg[0],rate=att(dg[1])+att(dg[2])/2;
+    const done=(cur.get(p.id)||0)>=p.lvl;let sec=0;
+    if(!done){const from=Math.max(spAt(rank,p.lvl-1),spIn.get(p.id)||0);sec=Math.max(0,spAt(rank,p.lvl)-from)/rate*60;spIn.set(p.id,spAt(rank,p.lvl));cur.set(p.id,p.lvl)}
+    tot+=sec;t+=sec*1000;
+    rows+='<tr'+(done?' class="dim"':'')+'><td class="num dim">'+(i+1)+'</td><td>'+esc(S.names[p.id]||'Skill '+p.id)+' '+ROMAN[p.lvl]+'<small class="dim" style="display:block">rank '+rank+' · '+(ATTR[dg[1]]||'?')+' / '+(ATTR[dg[2]]||'?')+'</small></td><td class="num">'+(done?'trained':dur(sec))+'</td><td class="num dim">'+(done?'':new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}))+'</td><td><button class="ghost" data-sprm="'+i+'" style="padding:3px 10px;font-size:12px">Remove</button></td></tr>'});
+  $('spTab').innerHTML='<thead><tr><th class="num">#</th><th>Skill</th><th class="num">Time</th><th class="num">Done by</th><th></th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td></td><td><b>Total</b></td><td class="num"><b>'+dur(tot)+'</b></td><td class="num dim">'+new Date(t).toLocaleDateString()+'</td><td></td></tr></tfoot>';
+}
+
+/* ---------- research and copying ---------- */
+const RLVL=[105,250,595,1414,3360,8000,19000,45255,107700,256000];
+let RCPICK=null;
+function rcSetup(){if(RCPICK)rcRun()}
+async function rcRun(){
+  if(!RCPICK){$('rcOut').innerHTML='';return}
+  const b=S.products.get(RCPICK),r=b&&S.rsch?.[b.bp];
+  if(!b||!r){$('rcOut').innerHTML='<p class="dim">No research data for this blueprint'+(S.rsch&&Object.keys(S.rsch).length?'':' yet (static data refresh pending)')+'.</p>';return}
+  const cl=(v,a,z)=>Math.max(a,Math.min(z,Math.round(+v||0)));
+  const me0=cl($('rcMe0').value,0,10),me1=cl($('rcMe1').value,0,10),te0=cl($('rcTe0').value,0,20),te1=cl($('rcTe1').value,0,20),copies=cl($('rcCopies').value,0,1e6),cruns=Math.max(1,Math.min(r[3]||1e6,cl($('rcCRuns').value,1,1e6))),plan=cl($('rcPlan').value,0,1e9);
+  const st=STRUCTS[$('struct').value]||STRUCTS.station,sys=sysOf(),ci=sys&&S.ci.get(sys.id)||{};
+  const lv=(id,def)=>skillLvl(id,def),ai=1-0.03*lv(3388,v('adv')),sci=1-st.te/100;
+  const meMul=(1-0.05*lv(3409,4))*ai*sci,teMul=(1-0.05*lv(3403,4))*ai*sci,cpMul=(1-0.05*lv(3402,4))*ai*sci;
+  const levels=(a,z)=>{let m=0;for(let l=a+1;l<=z;l++)m+=RLVL[l-1]/105;return m};
+  const meL=levels(me0,me1),teL=levels(te0/2,te1/2);
+  const base=S.mats.get(b.bp+':'+b.act)||[];await prices(base.map(m=>m.id)).catch(()=>{});
+  const eiv=base.reduce((a,m)=>a+m.q*(S.adj.get(m.id)||0),0);
+  const cost=(idx,mult)=>eiv*0.02*mult*((idx||0)*(1-st.cost/100)+(v('ftax')||0)/100+SCC/100);
+  const meT=r[0]*meL*meMul,teT=r[1]*teL*teMul,cpT=r[2]*cruns*copies*cpMul;
+  const meC=cost(ci.researching_material_efficiency,meL),teC=cost(ci.researching_time_efficiency,teL),cpC=cost(ci.copying,cruns*copies);
+  const matVal=base.reduce((a,m)=>a+m.q*(S.prices.get(m.id)?.jita?.sell||S.adj.get(m.id)||0),0);
+  const save=matVal*(me1-me0)/100*plan,net=save-meC;
+  const row=(n,t,c,x)=>'<tr><td>'+n+'</td><td class="num">'+(t?dur(t):'—')+'</td><td class="num">'+(c?short(c)+' ISK':'—')+'</td><td class="dim" style="font-size:12.5px">'+x+'</td></tr>';
+  $('rcOut').innerHTML='<div class="scroll"><table><thead><tr><th>Job</th><th class="num">Time</th><th class="num">Install cost (est.)</th><th></th></tr></thead><tbody>'+
+    row('ME '+me0+' → '+me1,meT,meC,'Metallurgy '+ROMAN[lv(3409,4)])+row('TE '+te0+' → '+te1,teT,teC,'Research '+ROMAN[lv(3403,4)])+row(copies+' cop'+(copies===1?'y':'ies')+' × '+cruns+' runs',cpT,cpC,'Science '+ROMAN[lv(3402,4)]+(r[3]?' · max '+r[3]+' runs per copy':''))+
+    '</tbody></table></div><p style="margin:10px 0 0;font-size:14px">Materials for one run cost about <b>'+short(matVal)+' ISK</b> (Jita sell). Going from ME '+me0+' to ME '+me1+' saves about <b>'+short(matVal*(me1-me0)/100)+'</b> per run, so <b>'+short(save)+'</b> over '+fmt(plan)+' runs: '+
+    (me1>me0?(net>=0?'<span class="pos">worth it, '+short(net)+' ISK ahead</span>':'<span class="neg">not worth it for that many runs ('+short(-net)+' short)</span>')+(matVal*(me1-me0)/100>0?' · breaks even after '+fmt(Math.ceil(meC/(matVal*(me1-me0)/100)))+' runs.':''):'no ME change.')+'</p>'+
+    '<p class="dim" style="font-size:12.5px;margin:6px 0 0">'+esc(st.n)+(sys?' in '+esc(sys.n):'')+' (from the Build page). Times include Advanced Industry and the structure\'s time bonus; costs are estimates from the system cost index, facility tax and SCC surcharge.</p>';
+}
+
+/* ---------- cargo appraisal ---------- */
+let AP=null;
+async function apRun(){
+  const {items,unknown}=parseItems($('apIn').value);if(!items.size){$('apOut').innerHTML='<p class="dim">Nothing recognised. Paste items copied from EVE.</p>';return}
+  $('apOut').innerHTML='<p class="dim">Pricing '+items.size+' items…</p>';
+  try{await prices([...items.keys()])}catch(e){$('apOut').innerHTML='<p class="neg">Could not get prices: '+esc(e.message)+'</p>';return}
+  const T={};let m3=0;for(const h of HUBS)T[h.k]={buy:0,sell:0};
+  const rows=[...items].map(([id,q])=>{const p=S.prices.get(id)||{};m3+=(S.tv[id]||0)*q;for(const h of HUBS){T[h.k].buy+=(p[h.k]?.buy||0)*q;T[h.k].sell+=(p[h.k]?.sell||0)*q}return {id,q,p}}).sort((a,b)=>(b.p.jita?.sell||0)*b.q-(a.p.jita?.sell||0)*a.q);
+  const bh=$('apHub').value,basis=$('apBasis').value,pct=(+$('apPct').value||0)/100,bt=T[bh],bv=basis==='buy'?bt.buy:basis==='sell'?bt.sell:(bt.buy+bt.sell)/2,offer=bv*pct;
+  const best=HUBS.slice().sort((a,b)=>T[b.k].buy-T[a.k].buy)[0];
+  AP={rows,T,m3,offer};
+  $('apOut').innerHTML='<div class="htiles" style="margin:12px 0"><div class="htile"><b>'+short(offer)+'</b><span>buyback offer ('+Math.round(pct*100)+'%)</span></div><div class="htile"><b>'+short(T.jita.sell)+'</b><span>Jita sell value</span></div><div class="htile"><b>'+short(T.jita.buy)+'</b><span>Jita buy value</span></div><div class="htile"><b>'+fmt(m3)+'</b><span>m³</span></div><div class="htile"><b>'+esc(best.n.split(' ')[0])+'</b><span>best hub to sell instantly</span></div></div>'+
+    '<div class="scroll"><table><thead><tr><th>Hub</th><th class="num">Sell orders (list it)</th><th class="num">Buy orders (instant)</th></tr></thead><tbody>'+HUBS.map(h=>'<tr><td>'+esc(h.n)+'</td><td class="num">'+fmt(T[h.k].sell)+'</td><td class="num">'+fmt(T[h.k].buy)+'</td></tr>').join('')+'</tbody></table></div>'+
+    '<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Jita sell each</th><th class="num">Jita buy each</th><th class="num">Value (Jita sell)</th></tr></thead><tbody>'+rows.slice(0,300).map(r=>'<tr><td>'+esc(S.names[r.id]||r.id)+'</td><td class="num">'+fmt(r.q)+'</td><td class="num">'+fmt2(r.p.jita?.sell||0)+'</td><td class="num">'+fmt2(r.p.jita?.buy||0)+'</td><td class="num">'+fmt((r.p.jita?.sell||0)*r.q)+'</td></tr>').join('')+'</tbody></table></div>'+
+    (unknown.length?'<p class="dim" style="font-size:12.5px">Not recognised: '+esc(unknown.slice(0,20).join(', '))+(unknown.length>20?' …':'')+'</p>':'');
+}
+
+/* ---------- moon scan value ---------- */
+async function mvRun(){
+  const moons=[];let cur=null;
+  for(const raw of $('mvIn').value.split(/\r?\n/)){if(!raw.trim())continue;const c=raw.split('\t').map(x=>x.trim());
+    const ore=c.find((x,i)=>i>0&&/^\d+$/.test(x)&&S.names[+x]),fr=c.map(Number).find(x=>x>0&&x<=1);
+    if(ore&&fr){if(!cur){cur={name:'Moon',ores:[]};moons.push(cur)}cur.ores.push([+ore,fr]);continue}
+    if(!raw.startsWith('\t')&&c[0]&&!/^Moon\s*$/i.test(c[0])&&!/Moon Product/i.test(raw)){cur={name:c[0],ores:[]};moons.push(cur)}}
+  const ms=moons.filter(m=>m.ores.length);if(!ms.length){$('mvOut').innerHTML='<p class="dim">No moon ores found. Copy the survey result from the Probe Scanner and paste it here.</p>';return}
+  const hk=$('mvHub').value,y=(+$('mvYield').value||80)/100,rate=+$('mvRate').value||30000,hrs=(+$('mvDays').value||7)*24;
+  const ids=new Set();for(const m of ms)for(const [o] of m.ores){ids.add(o);for(const [x] of S.reproc[o]||[])ids.add(x)}
+  $('mvOut').innerHTML='<p class="dim">Pricing…</p>';try{await prices([...ids])}catch(e){}
+  const res=ms.map(m=>{let perH=0;const parts=m.ores.map(([o,fr])=>{const units=rate*fr/(S.tv[o]||10),v=oreValues(o,units,hk,y).best||0;perH+=v;return [o,fr,v]});return {m,perH,parts:parts.sort((a,b)=>b[2]-a[2])}}).sort((a,b)=>b.perH-a.perH);
+  $('mvOut').innerHTML='<div class="scroll" style="margin-top:12px"><table><thead><tr><th>Moon</th><th class="num">Per hour of extraction</th><th class="num">Per '+(hrs/24)+'-day chunk</th><th class="num">ISK / m³</th><th>Ores</th></tr></thead><tbody>'+
+    res.map(r=>'<tr><td>'+esc(r.m.name)+'</td><td class="num">'+short(r.perH)+'</td><td class="num"><b>'+short(r.perH*hrs)+'</b></td><td class="num">'+fmt2(r.perH/rate)+'</td><td style="font-size:12.5px">'+r.parts.map(([o,fr,v])=>esc(S.names[o]||o)+' '+Math.round(fr*100)+'%').join(', ')+'</td></tr>').join('')+'</tbody></table></div>'+
+    '<p class="dim" style="font-size:12.5px;margin:6px 0 0">'+fmt(rate)+' m³ per hour × '+fmt(hrs)+' hours = '+fmt(rate*hrs)+' m³ per chunk, before rigs. Prices at '+esc(HUBS.find(h=>h.k===hk)?.n||hk)+', buy orders.</p>';
+}
+
+/* ---------- profit over time ---------- */
+const PF_CAT=t=>/market_transaction/.test(t)?'market':/brokers_fee|transaction_tax|market_provider_tax/.test(t)?'fees':/industry|manufactur|reprocessing/.test(t)?'industry':/planetary/.test(t)?'planets':/contract/.test(t)?'contracts':/bounty|agent_mission|ess_escrow|corporate_reward|milestone|daily_goal/.test(t)?'rewards':/player_donation|corporation_account_withdrawal|player_trading/.test(t)?'transfers':'other';
+const PF_NAME={market:'Market sales and buys',fees:'Broker fees and taxes',industry:'Industry',planets:'Planet taxes',contracts:'Contracts',rewards:'Bounties and rewards',transfers:'Transfers',other:'Other'};
+let jhSaveT;
+function mergeJournal(){
+  if(!JH)return;let n=0;
+  for(const [owner,d] of PI.data)for(const j of d.journal||[]){const k=owner+':'+j.id;if(JH[k])continue;JH[k]=[Date.parse(j.date),j.amount||0,j.ref_type||'',owner];n++}
+  if(n){clearTimeout(jhSaveT);jhSaveT=setTimeout(()=>writeJ('journal-history.json',JH),1500)}
+}
+function renderProfit(){
+  mergeJournal();if(!$('pfOut'))return;
+  const ow=$('pfOwner').value,by=$('pfBy').value,cur=$('pfOwner').value;
+  $('pfOwner').innerHTML='<option value="all">All pilots</option>'+PI.chars.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');$('pfOwner').value=PI.chars.some(c=>String(c.id)===cur)?cur:'all';
+  const key=t=>{const d=new Date(t);if(by==='month')return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');const m=new Date(d);m.setHours(0,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7));return m.toISOString().slice(0,10)};
+  const B=new Map();for(const [t,amt,rt,owner] of Object.values(JH||{})){if(ow!=='all'&&String(owner)!==ow)continue;const k=key(t),b=B.get(k)||{net:0,in:0,out:0,c:{}};b.net+=amt;if(amt>0)b.in+=amt;else b.out-=amt;const c=PF_CAT(rt);b.c[c]=(b.c[c]||0)+amt;B.set(k,b)}
+  const ks=[...B.keys()].sort().slice(-26);
+  if(!ks.length){$('pfOut').innerHTML='<p class="dim">'+(PI.chars.length?'No wallet history yet. Sync your pilots (needs the wallet permission).':'Log in with your pilots to track profit.')+'</p>';return}
+  const mx=Math.max(1,...ks.map(k=>Math.abs(B.get(k).net))),w=Math.max(28,Math.min(70,Math.floor(900/ks.length)));
+  const lab=k=>by==='month'?new Date(k+'-01T12:00:00').toLocaleDateString([], {month:'short',year:'2-digit'}):new Date(k+'T12:00:00').toLocaleDateString([], {month:'short',day:'numeric'});
+  const H=160,bars=ks.map((k,i)=>{const b=B.get(k),h=Math.abs(b.net)/mx*(H/2-14),x=i*w+4,y=b.net>=0?H/2-h:H/2;return '<rect x="'+x+'" y="'+y.toFixed(1)+'" width="'+(w-8)+'" height="'+Math.max(1,h).toFixed(1)+'" style="fill:var('+(b.net>=0?'--pos':'--neg')+')"><title>'+esc(lab(k))+': '+sgn(b.net)+'</title></rect><text x="'+(x+(w-8)/2)+'" y="'+(H+12)+'" text-anchor="middle" style="fill:var(--dim)" font-size="10">'+esc(lab(k))+'</text>'}).join('');
+  const cats=Object.keys(PF_NAME).filter(c=>ks.some(k=>B.get(k).c[c]));
+  $('pfOut').innerHTML='<div class="scroll"><svg viewBox="0 0 '+(ks.length*w+8)+' '+(H+18)+'" style="width:100%;max-width:'+(ks.length*w+8)+'px;height:auto;display:block"><line x1="0" x2="'+(ks.length*w+8)+'" y1="'+H/2+'" y2="'+H/2+'" style="stroke:var(--line)"/>'+bars+'</svg></div>'+
+    '<div class="scroll" style="margin-top:10px"><table><thead><tr><th>'+(by==='month'?'Month':'Week of')+'</th><th class="num">Net</th><th class="num">In</th><th class="num">Out</th>'+cats.map(c=>'<th class="num">'+esc(PF_NAME[c])+'</th>').join('')+'</tr></thead><tbody>'+
+    ks.slice().reverse().map(k=>{const b=B.get(k);return '<tr><td>'+esc(lab(k))+'</td><td class="num '+(b.net<0?'neg':'pos')+'"><b>'+sgn(b.net)+'</b></td><td class="num">'+short(b.in)+'</td><td class="num">'+short(b.out)+'</td>'+cats.map(c=>'<td class="num'+((b.c[c]||0)<0?' neg':'')+'">'+(b.c[c]?sgn(b.c[c]):'—')+'</td>').join('')+'</tr>'}).join('')+'</tbody></table></div>';
+}
+
+/* ---------- backup and restore ---------- */
+async function bkSave(){
+  const data=JSON.stringify({app:'eve-industry-desk',kind:'backup',v:1,saved:new Date().toISOString(),version:window.desk?.info?.version||'',settings:S.settings},null,1);
+  const name='EVE Industry Desk backup '+new Date().toISOString().slice(0,10)+'.json';
+  try{const p=await window.desk.backupSave(name,data);if(p){status('Backup saved to '+p);$('bkMsg').textContent='Last backup: '+p}}catch(e){status('Could not save the backup: '+e.message)}
+}
+async function bkOpen(){
+  const b=$('bkOpen');
+  if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Pick the file…';$('bkMsg').textContent='Choose a backup file. Your current settings will be replaced and the app reloads.'}
+  delete b.dataset.arm;b.textContent='Restore backup…';
+  let txt;try{txt=await window.desk.backupOpen()}catch(e){$('bkMsg').textContent='Could not open it: '+e.message;return}
+  if(!txt)return;let j;try{j=JSON.parse(txt)}catch{$('bkMsg').textContent='That file is not a backup from this app.';return}
+  if(!j||j.app!=='eve-industry-desk'||!j.settings||typeof j.settings!=='object'){$('bkMsg').textContent='That file is not a backup from this app.';return}
+  S.settings=Object.assign({saved:[],form:{}},j.settings);await writeJ('settings.json',S.settings);
+  log('info','Restored backup from '+(j.saved||'unknown date'));status('Backup restored. Reloading…');setTimeout(()=>location.reload(),600);
+}
+
+function bindExtras(){
+  // watchlist
+  $('wHub').innerHTML=HUBS.map(h=>'<option value="'+h.k+'">'+esc(h.n)+'</option>').join('');
+  searchBox($('wItem'),$('wRes'),allSource,async id=>{WPICK=id;$('wItem').value=S.names[id];try{await prices([id]);const p=S.prices.get(id)?.[$('wHub').value];if(p&&!$('wPrice').value)$('wPrice').value=Math.round(($('wSide').value==='sell'?p.sell:p.buy)||0)}catch(e){}});
+  $('wAdd').onclick=()=>{if(!WPICK){status('Pick an item first');return}const price=+$('wPrice').value;if(!(price>0)){status('Enter a price');return}
+    watches().push({id:WPICK,hub:$('wHub').value,side:$('wSide').value,op:$('wOp').value,price});WPICK=null;$('wItem').value='';$('wPrice').value='';saveSettings();renderWatch();checkWatch(true)};
+  $('wTab').addEventListener('click',e=>{const b=e.target.closest('[data-wrm]');if(b){watches().splice(+b.dataset.wrm,1);saveSettings();renderWatch()}});
+  // timeline
+  $('tlRange').onchange=renderTimeline;$('tlKind').onchange=renderTimeline;
+  $('tlOut').addEventListener('click',e=>{const r=e.target.closest('[data-go]');if(r)$(r.dataset.go).click()});
+  // skill plan
+  const skillSrc=()=>Object.keys(S.sdog||{}).map(Number).filter(id=>S.names[id]).map(id=>[id,S.names[id],S.groups[S.tg[id]]?.[0]||'']);
+  searchBox($('spItem'),$('spRes'),skillSrc,id=>{SPPICK=id;$('spItem').value=S.names[id]});
+  $('spAdd').onclick=()=>{if(!SPPICK){status('Pick a skill first');return}spAdd(SPPICK,+$('spLvl').value,spHave());SPPICK=null;$('spItem').value='';saveSettings();renderSkillPlan()};
+  $('spBuild').onclick=()=>{if(!cur){status('Open a product on the Build page first');return}const b=S.products.get(cur.pid),need=(S.bsk?.[b.bp+':'+b.act])||[];if(!need.length){status('No skill requirements found for this blueprint');return}
+    const have=spHave();for(const [id,l] of need)spAdd(id,l,have);saveSettings();renderSkillPlan();status('Added the skills '+S.names[cur.pid]+' needs')};
+  $('spClear').onclick=()=>{S.settings.skillPlan=[];saveSettings();renderSkillPlan()};
+  $('spCopy').onclick=async()=>{const t=splan().map(p=>(S.names[p.id]||p.id)+' '+p.lvl).join('\n');try{await D.copy(t);status('Skill plan copied ('+splan().length+' lines)')}catch{status('Copy was blocked')}};
+  $('spImp').onchange=renderSkillPlan;$('skOwner').addEventListener('change',renderSkillPlan);
+  $('spTab').addEventListener('click',e=>{const b=e.target.closest('[data-sprm]');if(b){splan().splice(+b.dataset.sprm,1);saveSettings();renderSkillPlan()}});
+  $('tabSkills').addEventListener('click',()=>setTimeout(renderSkillPlan,0));
+  // research
+  searchBox($('rcItem'),$('rcRes'),()=>[...S.products.keys()].filter(id=>S.names[id]).map(id=>[id,S.names[id],S.products.get(id).act===11?'reaction':'']),id=>{RCPICK=id;$('rcItem').value=S.names[id];const ob=bestOwned(S.products.get(id).bp);if(ob){$('rcMe0').value=ob.material_efficiency;$('rcTe0').value=ob.time_efficiency}rcRun()});
+  for(const id of ['rcMe0','rcMe1','rcTe0','rcTe1','rcCopies','rcCRuns','rcPlan'])$(id).addEventListener('input',()=>rcRun());
+  // appraisal + moons
+  for(const id of ['apHub','mvHub'])$(id).innerHTML=HUBS.map(h=>'<option value="'+h.k+'">'+esc(h.n)+'</option>').join('');
+  $('apGo').onclick=apRun;$('apCopy').onclick=async()=>{if(!AP){status('Appraise something first');return}const t='Appraisal: '+fmt(AP.m3)+' m³ · Jita sell '+fmt(AP.T.jita.sell)+' · Jita buy '+fmt(AP.T.jita.buy)+' · offer '+fmt(AP.offer)+' ISK\n'+AP.rows.map(r=>(S.names[r.id]||r.id)+'\t'+r.q+'\t'+fmt((r.p.jita?.sell||0)*r.q)).join('\n');try{await D.copy(t);status('Appraisal copied')}catch{status('Copy was blocked')}};
+  for(const id of ['apPct','apHub','apBasis'])$(id).addEventListener('change',()=>{if(AP)apRun()});
+  $('mvGo').onclick=mvRun;
+  // profit
+  $('pfBy').onchange=renderProfit;$('pfOwner').onchange=renderProfit;
+  // backup
+  $('bkSave').onclick=bkSave;$('bkOpen').onclick=bkOpen;
+  // tools sub-tabs
+  $('toolTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b){showTool(b.dataset.tool);S.settings.toolTab=b.dataset.tool;saveSettings()}});
+  showTool('price');
+}
+function showTool(k){
+  for(const b of $('toolTabs').children)b.setAttribute('aria-selected',b.dataset.tool===k);
+  for(const sec of document.querySelectorAll('#toolsView section[data-tool]'))sec.hidden=sec.dataset.tool!==k;
+  if(k==='research')rcRun();
+}
+
 /* ---------- Settings + interface scale ---------- */
 const ZOOMS=[['auto','Auto (fit to screen)'],['0.8','80%'],['0.9','90%'],['1','100% (default)'],['1.1','110%'],['1.25','125%'],['1.5','150%'],['1.75','175%'],['2','200%']];
 let zoomCur=1;
@@ -2187,7 +2517,7 @@ function renderDests(){
     return '<div class="dest"><div class="dh"><span class="tb '+d.type+'">'+L[d.type]+'</span><input data-di="'+i+'" data-f="name" value="'+esc(d.name||'')+'" placeholder="Name" style="width:200px;padding:5px 8px">'+
       '<div class="x">'+(d.type==='ntfy'?'<button class="ghost" data-rnd="'+i+'">Random topic</button>':'')+'<button class="ghost" data-dtest="'+i+'">Test</button><button class="ghost" data-dsum="'+i+'">Send summary</button><button class="ghost" data-drm="'+i+'">Remove</button></div></div>'+
       '<div class="df">'+fields+'</div><p class="dim" style="font-size:12px;margin:6px 0 0">'+esc(help)+'</p>'+
-      '<div class="dk">'+[['jobs','Job finished'],['orders','Order undercut or outbid'],['pi','PI extractor stopped'],['stock','Stock below target'],['corp','Corp fuel, reinforcement, moon chunks'],['loss','Ship lost'],['summary','Daily summary']].map(([k,l])=>'<label><input type="checkbox" data-di="'+i+'" data-c="'+k+'"'+(d[k]?' checked':'')+'> '+l+'</label>').join('')+'</div></div>'}).join('');
+      '<div class="dk">'+[['jobs','Job finished'],['orders','Order undercut or outbid'],['pi','PI extractor stopped'],['stock','Stock below target'],['corp','Corp fuel, reinforcement, moon chunks'],['loss','Ship lost'],['watch','Price watchlist'],['summary','Daily summary']].map(([k,l])=>'<label><input type="checkbox" data-di="'+i+'" data-c="'+k+'"'+(d[k]?' checked':'')+'> '+l+'</label>').join('')+'</div></div>'}).join('');
   $('dailyOn').checked=!!S.settings.dailyOn;$('dailyAt').value=S.settings.dailyAt||'19:00';
 }
 function renderNWHist(){
@@ -2221,6 +2551,7 @@ function checkAlerts(){
   if(wants('loss')&&KM){const mine=new Set(PI.chars.map(c=>c.id));for(const d of PI.data.values())for(const [id] of d.kms||[]){const k=KM[id];if(!k||!mine.has(k.v.c)||now-new Date(k.t)>2*day)continue;
     let v=S.avg?.get(k.v.ship)||0;for(const [t,a,b] of k.v.items)v+=(S.avg?.get(t)||0)*(a+b);
     alertOnce('loss:'+id,'Ship lost: '+(S.names[k.v.ship]||'ship'),ownerName(k.v.c)+' · '+(S.sysById?.get(k.sys)?.n||'')+' · about '+short(v)+' ISK · '+k.att+' attacker'+(k.att===1?'':'s')+'\nhttps://zkillboard.com/kill/'+id+'/','loss')}}
+  if(wants('watch'))checkWatch();
   if(wants('orders')&&PI.orders?.length&&!oChecking&&PI.orders.some(o=>bookDue(o.region_id+':'+o.type_id,now)))checkOrderPrices(false);
 }
 function alertOrders(){
@@ -2285,7 +2616,7 @@ async function renderMining(){
 }
 
 /* ---------- killmail details (public, cached for good) ---------- */
-let KM=null;
+let KM=null,JH=null;
 async function killmailDetails(list){
   KM=KM||await readJ('killmails.json',{});
   const need=list.filter(k=>!KM[k.killmail_id]).slice(0,200);
@@ -3109,15 +3440,15 @@ function bind(){
     const b=e.target.closest('button[data-i]');if(b){const j=S.settings.saved[+b.dataset.i];selectProduct(j.pid,j.form)}});
   $('copyList').onclick=async()=>{const r=calc();if(!r)return;const hv=pilotOn()&&$('useAssets').checked;const txt=r.mats.filter(m=>!hv||m.buy>0).map(m=>(S.names[m.id]||m.id)+' '+(hv?m.buy:m.qty)).join('\n');
     try{await D.copy(txt);status('Multibuy list copied: paste it into the in-game Multibuy window')}catch{status('Copy was blocked')}};
-  const views={tabHome:'homeView',tabSettings:'settingsView',tabNotify:'notifyView',tabBuild:'build',tabHubs:'hubsView',tabAcct:'acctView',tabLogs:'logsView',tabAssets:'assetsView',tabOrders:'ordersView',tabPI:'piView',tabSkills:'skillsView',tabScan:'scanView',tabPlan:'planView',tabTrade:'tradeView',tabTools:'toolsView',tabMining:'miningView',tabArb:'arbView',tabLP:'lpView',tabFits:'fitsView',tabCorp:'corpView',tabLoss:'lossView'};
-  const tab=t=>{for(const [b,m] of Object.entries(views)){$(b).setAttribute('aria-selected',b===t);$(m).style.display=b===t?'':'none'}$('app').classList.toggle('nobuild',t!=='tabBuild');window.scrollTo(0,0);if(t==='tabHome')renderHome();if(t==='tabSettings')renderSettings();if(t==='tabLogs')renderLogs();if(t==='tabAssets')renderAssets();if(t==='tabOrders')renderOrders();if(t==='tabScan')scanSetup();if(t==='tabPlan')renderPlan();if(t==='tabTrade')renderTrade();if(t==='tabPI')renderPI();if(t==='tabSkills')renderSkills();if(t==='tabMining')renderMining();if(t==='tabTools'){mcRun();plSetup()}if(t==='tabArb')arbSetup();if(t==='tabLP')renderLP();if(t==='tabFits')renderFits();if(t==='tabCorp')renderCorp();if(t==='tabLoss')renderLosses()};
+  const views={tabHome:'homeView',tabTimeline:'timelineView',tabSettings:'settingsView',tabNotify:'notifyView',tabBuild:'build',tabHubs:'hubsView',tabAcct:'acctView',tabLogs:'logsView',tabAssets:'assetsView',tabOrders:'ordersView',tabPI:'piView',tabSkills:'skillsView',tabScan:'scanView',tabPlan:'planView',tabTrade:'tradeView',tabTools:'toolsView',tabMining:'miningView',tabArb:'arbView',tabLP:'lpView',tabFits:'fitsView',tabCorp:'corpView',tabLoss:'lossView'};
+  const tab=t=>{for(const [b,m] of Object.entries(views)){$(b).setAttribute('aria-selected',b===t);$(m).style.display=b===t?'':'none'}$('app').classList.toggle('nobuild',t!=='tabBuild');window.scrollTo(0,0);if(t==='tabHome')renderHome();if(t==='tabTimeline')renderTimeline();if(t==='tabHubs')renderWatch();if(t==='tabSettings')renderSettings();if(t==='tabLogs')renderLogs();if(t==='tabAssets')renderAssets();if(t==='tabOrders')renderOrders();if(t==='tabScan')scanSetup();if(t==='tabPlan')renderPlan();if(t==='tabTrade'){renderTrade();renderProfit()}if(t==='tabPI')renderPI();if(t==='tabSkills')renderSkills();if(t==='tabMining')renderMining();if(t==='tabTools'){showTool(S.settings.toolTab||'price');mcRun();plSetup();rcSetup()}if(t==='tabArb')arbSetup();if(t==='tabLP')renderLP();if(t==='tabFits')renderFits();if(t==='tabCorp')renderCorp();if(t==='tabLoss')renderLosses()};
   bindTools();
   $('themeSel').innerHTML=THEMES.map(([k,n])=>'<option value="'+k+'">'+esc(n)+'</option>').join('');$('themeSel').value=document.documentElement.dataset.theme||'photon';
   $('themeSel').onchange=()=>{applyTheme($('themeSel').value);S.settings.theme=$('themeSel').value;saveSettings();status('Theme: '+$('themeSel').selectedOptions[0].text)};
   $('railMini').onclick=()=>{const m=!$('shell').classList.contains('mini');$('shell').classList.toggle('mini',m);S.settings.railMini=m;saveSettings();if(settingsOn())renderSettings()};
   $('alertOpts').addEventListener('change',e=>{const k=e.target.dataset.al;if(!k)return;AL.on[k]=e.target.checked;if(k==='tray')D.setTray?.(AL.on.tray);saveAlerts()});
   $('notifyView').addEventListener('click',e=>{
-    const a=e.target.closest('[data-adddest]');if(a){const t=a.dataset.adddest;dests().push({type:t,name:t==='discord'?'Discord':'My phone',jobs:true,orders:true,pi:true,stock:true,corp:true,loss:true,summary:t==='discord',server:t==='ntfy'?'https://ntfy.sh':undefined,topic:t==='ntfy'?'eid-'+b64url(crypto.getRandomValues(new Uint8Array(9))).toLowerCase().replace(/[^a-z0-9]/g,''):undefined});saveSettings();renderDests();return}
+    const a=e.target.closest('[data-adddest]');if(a){const t=a.dataset.adddest;dests().push({type:t,name:t==='discord'?'Discord':'My phone',jobs:true,orders:true,pi:true,stock:true,corp:true,loss:true,watch:true,summary:t==='discord',server:t==='ntfy'?'https://ntfy.sh':undefined,topic:t==='ntfy'?'eid-'+b64url(crypto.getRandomValues(new Uint8Array(9))).toLowerCase().replace(/[^a-z0-9]/g,''):undefined});saveSettings();renderDests();return}
     const rm=e.target.closest('[data-drm]');if(rm){dests().splice(+rm.dataset.drm,1);saveSettings();renderDests();return}
     const rn=e.target.closest('[data-rnd]');if(rn){dests()[+rn.dataset.rnd].topic='eid-'+b64url(crypto.getRandomValues(new Uint8Array(9))).toLowerCase().replace(/[^a-z0-9]/g,'');saveSettings();renderDests();return}
     const ts=e.target.closest('[data-dtest]');if(ts){const d=dests()[+ts.dataset.dtest];pushTo(d,'Test from EVE Industry Desk','If you can read this, '+(d.name||d.type)+' is set up. You will get alerts here for the ticked events.','test').then(()=>status('Test sent to '+(d.name||d.type)),err=>{status('Test failed: '+err.message);log('warn','Test to '+(d.name||d.type)+' failed',err)});return}
@@ -3157,7 +3488,7 @@ function bind(){
   $('logClear').onclick=()=>{LOG.length=0;renderLogs()};
   $('logOpen').onclick=()=>D.openPath(DIR).catch(e=>log('error','Could not open folder',e));
   for(const b in views)$(b).onclick=()=>tab(b);
-  bindHome();bindSettings();
+  bindHome();bindSettings();bindExtras();
   $('pilot').onclick=()=>tab('tabAcct');
   bindPilot();
 }
@@ -3177,7 +3508,7 @@ async function start(){
      $('startTab').innerHTML=[...document.querySelectorAll('#rail .grp button')].map(b=>'<option value="'+b.id+'">'+esc(b.title)+'</option>').join('');$('startTab').value=st;
      $('startTab').onchange=()=>{S.settings.startTab=$('startTab').value;saveSettings();status('The app will open on '+$('startTab').selectedOptions[0].text)}}
     {const v=window.desk?.info?.version;if(v&&S.settings.lastVer&&S.settings.lastVer!==v){log('info','Updated to '+v);setTimeout(()=>status('Updated to '+v+'. See Settings > What\'s new.'),1500)}if(v&&S.settings.lastVer!==v){S.settings.lastVer=v;saveSettings()}}
-    loadAlerts();renderDests();KM=await readJ('killmails.json',{});if(S.settings.fuelDays)$('fuelDays').value=S.settings.fuelDays;NW=await readJ('networth.json',{hist:[]});
+    loadAlerts();renderDests();KM=await readJ('killmails.json',{});JH=await readJ('journal-history.json',{});if(S.settings.fuelDays)$('fuelDays').value=S.settings.fuelDays;NW=await readJ('networth.json',{hist:[]});
     applyForm(S.settings.form);renderSaved();
     await loadSDE(false);
     try{await loadIndices(false)}catch(e){log('warn','Could not load prices and cost indices',e);status("Couldn't reach EVE's price servers. Click Refresh prices to try again.")}

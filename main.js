@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, clipboard, Notification, Tray, Menu, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, clipboard, Notification, Tray, Menu, nativeImage, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs/promises');
 const http = require('http');
@@ -147,7 +147,7 @@ ipcMain.handle('sde-build', async () => {
   if (!ir.ok) throw new Error('HTTP ' + ir.status + ' for ' + SDE_INDEX);
   const idx = await ir.json();
   const url = t => { const e = idx.tables && idx.tables[t]; if (!e || !e.jsonl) throw new Error('SDE has no table ' + t); return e.jsonl.url; };
-  const products = [], mats = {}, times = {}, names = {}, systems = [], bsk = {}, gates = [];
+  const products = [], mats = {}, times = {}, names = {}, systems = [], bsk = {}, gates = [], rsch = {}, sdog = {};
   const inv = {}, groups = {}, cats = {}, tg = {}, tv = {}, tp = {}, tech = {}, pub = {}, mkt = {}, reproc = {}, schem = {}, dec = {};
   const en = x => x && typeof x === 'object' ? (x.en || Object.values(x)[0]) : x;
   sdeProgress('Downloading item groups…');
@@ -164,6 +164,8 @@ ipcMain.handle('sde-build', async () => {
       times[bp + ':' + act] = a.time || 0;
       if (a.skills && a.skills.length) bsk[bp + ':' + act] = a.skills.map(k => [k.typeID, k.level || 1]);
     }
+    { const rm = A.research_material, rt = A.research_time, cp = A.copying;
+      if (rm || rt || cp) rsch[bp] = [rm && rm.time || 0, rt && rt.time || 0, cp && cp.time || 0, b.maxProductionLimit || 0]; }
     const iv = A.invention;
     if (iv && iv.products && iv.products.length) inv[bp] = {
       mats: (iv.materials || []).map(m => [m.typeID, m.quantity]),
@@ -202,6 +204,17 @@ ipcMain.handle('sde-build', async () => {
     const n = s.name && typeof s.name === 'object' ? s.name.en : s.name;
     systems.push([s.solarSystemID ?? s._key, n, s.securityStatus ?? s.security ?? 0, s.regionID]);
   });
+  // skills: rank, primary/secondary attribute and prerequisites (for training times and skill plans)
+  if (idx.tables && idx.tables.typeDogma) {
+    const isSkill = new Set(Object.keys(tg).filter(k => groups[tg[k]] && groups[tg[k]][1] === 16).map(Number));
+    sdeProgress('Downloading skill data…');
+    await eachLine(url('typeDogma'), 'skill data', r => {
+      const id = r.typeID ?? r._key; if (!isSkill.has(+id)) return;
+      const a = {}; for (const x of r.dogmaAttributes || []) a[x.attributeID] = x.value;
+      const pre = [[182, 277], [183, 278], [184, 279], [1285, 1286], [1289, 1287], [1290, 1288]].filter(([s]) => a[s]).map(([s, l]) => [a[s], a[l] || 1]);
+      sdog[id] = [a[275] || 1, a[180] || 0, a[181] || 0, pre];
+    });
+  }
   if (idx.tables && idx.tables.mapStargates) {
     sdeProgress('Downloading stargates…');
     const seen = new Set();
@@ -212,7 +225,7 @@ ipcMain.handle('sde-build', async () => {
     });
   }
   if (!products.length) throw new Error('SDE blueprints table had no manufacturing data');
-  return { v: 4, bsk, gates, build: idx.buildNumber, release: idx.release, products, mats, times, names, systems, inv, groups, cats, tg, tv, tp, tech, pub, mkt, reproc, schem, dec };
+  return { v: 5, bsk, gates, rsch, sdog, build: idx.buildNumber, release: idx.release, products, mats, times, names, systems, inv, groups, cats, tg, tv, tp, tech, pub, mkt, reproc, schem, dec };
 });
 
 // ---- notifications and system tray ----
@@ -255,6 +268,16 @@ function setupUpdates() {
   setTimeout(check, 8000); setInterval(check, 4 * 3600 * 1000);
 }
 ipcMain.handle('app-version', () => app.getVersion());
+// settings backup: save / open a file the user picks
+ipcMain.handle('backup-save', async (_e, { name, data }) => {
+  const r = await dialog.showSaveDialog(win, { title: 'Save backup', defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: 'EVE Industry Desk backup', extensions: ['json'] }] });
+  if (r.canceled || !r.filePath) return null; await fs.writeFile(r.filePath, String(data), 'utf8'); return r.filePath;
+});
+ipcMain.handle('backup-open', async () => {
+  const r = await dialog.showOpenDialog(win, { title: 'Restore backup', properties: ['openFile'], filters: [{ name: 'EVE Industry Desk backup', extensions: ['json'] }] });
+  if (r.canceled || !r.filePaths[0]) return null; const st = await fs.stat(r.filePaths[0]); if (st.size > 20e6) throw new Error('That file is too big to be a backup');
+  return fs.readFile(r.filePaths[0], 'utf8');
+});
 // Uninstall and wipe: delete everything the app stored, then run the Windows uninstaller (installed copy) and quit.
 ipcMain.handle('uninstall-wipe', async () => {
   const os = require('os'), fsSync = require('fs'), { spawn } = require('child_process');

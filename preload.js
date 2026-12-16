@@ -30,6 +30,8 @@ contextBridge.exposeInMainWorld('desk', {
   updateCheck: () => ipcRenderer.invoke('update-check'),
   updateInstall: () => ipcRenderer.invoke('update-install'),
   uninstallWipe: () => ipcRenderer.invoke('uninstall-wipe'),
+  backupSave: (name, data) => ipcRenderer.invoke('backup-save', { name, data }),
+  backupOpen: () => ipcRenderer.invoke('backup-open'),
   setZoom: f => webFrame.setZoomFactor(Math.min(3, Math.max(0.5, +f || 1))),
   onUpdate: cb => ipcRenderer.on('update', (_e, st) => cb(st)),
   notify: (title, body) => ipcRenderer.invoke('notify', { title, body }),
