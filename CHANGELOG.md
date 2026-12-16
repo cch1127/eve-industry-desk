@@ -1,5 +1,9 @@
 # Patch notes
 
+## 1.1.4
+
+- Timeline: each pilot has its own coloured name tag
+
 ## 1.1.3
 
 - Timeline: All upcoming option, no time limit

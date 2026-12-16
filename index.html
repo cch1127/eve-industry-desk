@@ -363,13 +363,15 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
   <main id="timelineView" style="display:none">
     <style>
     .tlday{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:14px 0 6px}
-    .tlrow{display:grid;grid-template-columns:90px 120px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line2);cursor:pointer}
+    .tlrow{display:grid;grid-template-columns:90px 100px 190px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line2);cursor:pointer}
     .tlrow:hover{background:var(--hover)}
     .tlrow .k{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border:1px solid var(--line);border-radius:var(--r);justify-self:start;color:var(--dim)}
     .tlrow .k.jobs{color:var(--teal)}.tlrow .k.pi,.tlrow .k.fuel{color:var(--warn)}.tlrow .k.moon{color:#c9a6ff}.tlrow .k.skill{color:var(--pos)}.tlrow .k.order,.tlrow .k.contract{color:var(--ink)}
     .tlrow .w{font-variant-numeric:tabular-nums;font-size:13px}.tlrow .rel{font-size:12.5px;color:var(--dim);white-space:nowrap}
     .tlrow.now .w,.tlrow.now .rel{color:var(--pos);font-weight:600}
-    @media(max-width:800px){.tlrow{grid-template-columns:70px minmax(0,1fr) auto}.tlrow .k{display:none}}
+    .tlrow .who{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:3px 10px 3px 4px;border-radius:999px;background:color-mix(in srgb,var(--pc) 16%,transparent);border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);color:var(--ink);justify-self:start;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .tlrow .who i{flex:none;width:18px;height:18px;border-radius:50%;background:var(--pc);color:#000;font:700 10px/18px Inter,sans-serif;text-align:center;font-style:normal}
+    @media(max-width:900px){.tlrow{grid-template-columns:70px 150px minmax(0,1fr) auto}.tlrow .k{display:none}}
     </style>
     <section class="card">
       <div class="bar2"><h2 style="font-size:24px;margin-right:auto">Timeline</h2>
@@ -2208,6 +2210,10 @@ function skillQueue(d){
 }
 
 /* ---------- timeline ---------- */
+const PCOL=['#5fb7d4','#e3b452','#4fd4a3','#e3774a','#b48cff','#ff6fa8','#80b4e8','#c4d65a'];
+function pilotColor(name){const i=PI.chars.findIndex(c=>c.name===name);if(i>=0)return PCOL[i%PCOL.length];let h=0;for(const ch of String(name))h=(h*31+ch.charCodeAt(0))>>>0;return PCOL[h%PCOL.length]}
+function whoChip(name){if(!name)return '<span></span>';const ini=String(name).split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  return '<span class="who" style="--pc:'+pilotColor(name)+'" title="'+esc(name)+'"><i>'+esc(ini)+'</i>'+esc(name)+'</span>'}
 const TL_TAB={jobs:'tabAcct',pi:'tabPI',skill:'tabSkills',moon:'tabCorp',order:'tabOrders',contract:'tabAcct',fuel:'tabCorp'};
 const TL_NAME={jobs:'Job',pi:'Planet',skill:'Skill',moon:'Moon',order:'Order',contract:'Contract',fuel:'Fuel'};
 function renderTimeline(){
@@ -2231,7 +2237,7 @@ function renderTimeline(){
   let lastDay='',html='';const today=new Date().toDateString(),tmr=new Date(now+day).toDateString();
   for(const e of ev){const dt=new Date(e.t),dk=e.t<=now?'Ready now':dt.toDateString()===today?'Today':dt.toDateString()===tmr?'Tomorrow':dt.toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'});
     if(dk!==lastDay){html+='<div class="tlday">'+esc(dk)+'</div>';lastDay=dk}
-    html+='<div class="tlrow'+(e.t<=now?' now':'')+'" data-go="'+TL_TAB[e.k]+'"><span class="w">'+(e.t<=now?'Done':dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))+'</span><span class="k '+e.k+'">'+TL_NAME[e.k]+'</span><span>'+esc(e.txt)+(e.who?' <span class="dim" style="font-size:12.5px">· '+esc(e.who)+'</span>':'')+'</span><span class="rel">'+(e.t<=now?ago(e.t):'in '+until(e.t))+'</span></div>'}
+    html+='<div class="tlrow'+(e.t<=now?' now':'')+'" data-go="'+TL_TAB[e.k]+'"><span class="w">'+(e.t<=now?'Done':dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))+'</span><span class="k '+e.k+'">'+TL_NAME[e.k]+'</span>'+whoChip(e.who)+'<span>'+esc(e.txt)+'</span><span class="rel">'+(e.t<=now?ago(e.t):'in '+until(e.t))+'</span></div>'}
   $('tlOut').innerHTML=html;
 }
 
