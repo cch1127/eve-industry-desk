@@ -1,5 +1,10 @@
 # Patch notes
 
+## 1.1.8
+
+- Fixed Logs freezing the app when opened
+- Logs shows the latest 1,000 lines, with Show all
+
 ## 1.1.7
 
 - Home timers count down live too

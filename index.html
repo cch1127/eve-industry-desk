@@ -1098,9 +1098,21 @@ function log(level,...args){
 }
 const logLine=e=>e.t+' '+e.l.toUpperCase().padEnd(5)+' '+e.m;
 const lvlOk=(e,f)=>f==='all'||(f==='warn'?e.l!=='info'&&e.l!=='net':e.l==='error');
-function appendLogLine(e){if(!lvlOk(e,$('logLevel').value))return;const box=$('logbox'),stick=box.scrollTop+box.clientHeight>=box.scrollHeight-30;
-  const sp=document.createElement('span');sp.className=e.l==='warn'?'w':e.l==='error'?'e':e.l==='net'?'d':'';sp.textContent=logLine(e)+'\n';box.appendChild(sp);if(stick)box.scrollTop=box.scrollHeight}
-function renderLogs(){$('logbox').textContent='';for(const e of LOG)appendLogLine(e);$('logbox').scrollTop=1e9}
+// Logs page: build lines in one pass, keep at most LOG_SHOW on screen, add new lines in batches
+const LOG_SHOW=1000;let logQueue=[],logRaf=0,logAll=false;
+const logSpan=e=>{const sp=document.createElement('span');sp.className=e.l==='warn'?'w':e.l==='error'?'e':e.l==='net'?'d':'';sp.textContent=logLine(e)+'\n';return sp};
+function appendLogLine(e){logQueue.push(e);if(!logRaf)logRaf=requestAnimationFrame(flushLogView)}
+function flushLogView(){logRaf=0;const box=$('logbox'),f=$('logLevel').value,items=logQueue.filter(e=>lvlOk(e,f));logQueue=[];if(!items.length)return;
+  const stick=box.scrollTop+box.clientHeight>=box.scrollHeight-30,frag=document.createDocumentFragment();for(const e of items)frag.appendChild(logSpan(e));box.appendChild(frag);
+  if(!logAll)while(box.childElementCount>LOG_SHOW+1)box.removeChild(box.children[box.children[0].classList.contains('more')?1:0]);
+  if(stick)box.scrollTop=box.scrollHeight}
+function renderLogs(){
+  const box=$('logbox'),f=$('logLevel').value,list=LOG.filter(e=>lvlOk(e,f)),show=logAll?list:list.slice(-LOG_SHOW),frag=document.createDocumentFragment();
+  logQueue=[];if(logRaf){cancelAnimationFrame(logRaf);logRaf=0}
+  if(show.length<list.length){const m=document.createElement('button');m.className='ghost more';m.style.cssText='display:block;margin:0 0 8px;font-size:12px;padding:4px 10px';m.textContent='Show all '+list.length.toLocaleString()+' lines (older '+(list.length-show.length).toLocaleString()+' hidden)';m.onclick=()=>{logAll=true;renderLogs()};frag.appendChild(m)}
+  for(const e of show)frag.appendChild(logSpan(e));
+  box.textContent='';box.appendChild(frag);box.scrollTop=box.scrollHeight;
+}
 async function flushLog(){if(!logReady||!logPending.length)return;const out=logPending.map(logLine).join('\n')+'\n';logPending=[];try{await D.fs.appendFile(P('app.log'),out)}catch{}}
 for(const [k,l] of [['log','info'],['info','info'],['warn','warn'],['error','error']]){const o=console[k].bind(console);console[k]=(...a)=>{o(...a);log(l,...a)}}
 window.addEventListener('error',e=>log('error','Uncaught:',e.error||e.message));
@@ -3468,7 +3480,7 @@ function bind(){
   $('copyList').onclick=async()=>{const r=calc();if(!r)return;const hv=pilotOn()&&$('useAssets').checked;const txt=r.mats.filter(m=>!hv||m.buy>0).map(m=>(S.names[m.id]||m.id)+' '+(hv?m.buy:m.qty)).join('\n');
     try{await D.copy(txt);status('Multibuy list copied: paste it into the in-game Multibuy window')}catch{status('Copy was blocked')}};
   const views={tabHome:'homeView',tabTimeline:'timelineView',tabSettings:'settingsView',tabNotify:'notifyView',tabBuild:'build',tabHubs:'hubsView',tabAcct:'acctView',tabLogs:'logsView',tabAssets:'assetsView',tabOrders:'ordersView',tabPI:'piView',tabSkills:'skillsView',tabScan:'scanView',tabPlan:'planView',tabTrade:'tradeView',tabTools:'toolsView',tabMining:'miningView',tabArb:'arbView',tabLP:'lpView',tabFits:'fitsView',tabCorp:'corpView',tabLoss:'lossView'};
-  const tab=t=>{for(const [b,m] of Object.entries(views)){$(b).setAttribute('aria-selected',b===t);$(m).style.display=b===t?'':'none'}$('app').classList.toggle('nobuild',t!=='tabBuild');window.scrollTo(0,0);if(t==='tabHome')renderHome();if(t==='tabTimeline')renderTimeline();if(t==='tabHubs')renderWatch();if(t==='tabSettings')renderSettings();if(t==='tabLogs')renderLogs();if(t==='tabAssets')renderAssets();if(t==='tabOrders')renderOrders();if(t==='tabScan')scanSetup();if(t==='tabPlan')renderPlan();if(t==='tabTrade'){renderTrade();renderProfit()}if(t==='tabPI')renderPI();if(t==='tabSkills')renderSkills();if(t==='tabMining')renderMining();if(t==='tabTools'){showTool(S.settings.toolTab||'price');mcRun();plSetup();rcSetup()}if(t==='tabArb')arbSetup();if(t==='tabLP')renderLP();if(t==='tabFits')renderFits();if(t==='tabCorp')renderCorp();if(t==='tabLoss')renderLosses()};
+  const tab=t=>{for(const [b,m] of Object.entries(views)){$(b).setAttribute('aria-selected',b===t);$(m).style.display=b===t?'':'none'}$('app').classList.toggle('nobuild',t!=='tabBuild');window.scrollTo(0,0);if(t==='tabHome')renderHome();if(t==='tabTimeline')renderTimeline();if(t==='tabHubs')renderWatch();if(t==='tabSettings')renderSettings();if(t==='tabLogs'){logAll=false;renderLogs()}if(t==='tabAssets')renderAssets();if(t==='tabOrders')renderOrders();if(t==='tabScan')scanSetup();if(t==='tabPlan')renderPlan();if(t==='tabTrade'){renderTrade();renderProfit()}if(t==='tabPI')renderPI();if(t==='tabSkills')renderSkills();if(t==='tabMining')renderMining();if(t==='tabTools'){showTool(S.settings.toolTab||'price');mcRun();plSetup();rcSetup()}if(t==='tabArb')arbSetup();if(t==='tabLP')renderLP();if(t==='tabFits')renderFits();if(t==='tabCorp')renderCorp();if(t==='tabLoss')renderLosses()};
   bindTools();
   $('themeSel').innerHTML=THEMES.map(([k,n])=>'<option value="'+k+'">'+esc(n)+'</option>').join('');$('themeSel').value=document.documentElement.dataset.theme||'photon';
   $('themeSel').onchange=()=>{applyTheme($('themeSel').value);S.settings.theme=$('themeSel').value;saveSettings();status('Theme: '+$('themeSel').selectedOptions[0].text)};
