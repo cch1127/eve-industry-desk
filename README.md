@@ -8,10 +8,6 @@ Download **EVE-Industry-Desk-Setup.exe** from the [latest release](../../release
 
 The app updates itself: it checks for new versions at startup and every 4 hours, downloads them in the background and shows **Restart to update** in the header (closing the app also installs a waiting update). The Build tab's side panel has **Check for updates**.
 
-## Publishing a new version
-
-Raise `version` in `package.json` and push to `main`, then run the **Release** workflow from the Actions tab (or push a tag such as `v1.2.1`). GitHub builds the installer and publishes the release; installed copies pick it up automatically.
-
 ## Running from source
 
 Needs Node.js LTS. `npm install`, then `npm start` to run, or `npm run build:installer` to build the installer into `release/`.
@@ -47,7 +43,6 @@ Needs Node.js LTS. `npm install`, then `npm start` to run, or `npm run build:ins
 | `main.js` | Window, networking, EVE login window, static data download, notifications, tray |
 | `preload.js` | Safe bridge between the window and disk/network |
 | `package.json` | App name, version, build and installer settings |
-| `.github/workflows/release.yml` | Builds the installer and publishes releases |
 | `icon.ico`, `icon.png` | App icon |
 
 ## Where data lives
