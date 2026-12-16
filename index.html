@@ -726,12 +726,13 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
 
   <main id="skillsView" style="display:none">
     <section class="card">
-      <div class="bar2"><h2 style="font-size:24px;margin-right:auto">Skills</h2><select id="skOwner" style="width:auto"></select><input id="skq" placeholder="Find a skill…" style="max-width:220px"></div>
+      <div class="bar2"><h2 style="font-size:24px;margin-right:auto">Skills</h2><select id="skOwner" style="width:auto"></select><select id="skShow" style="width:auto" title="Which skills to show"><option value="all">All skills</option><option value="trained">Trained</option><option value="untrained">Not trained</option></select><input id="skq" placeholder="Find a skill…" style="max-width:220px"></div>
       <div id="skSum" style="display:flex;gap:28px;flex-wrap:wrap;margin:4px 0 0"></div>
     </section>
     <style>
     .lv{display:inline-flex;gap:2px;vertical-align:middle}.lv i{width:9px;height:9px;border:1px solid var(--teal2);display:block}.lv i.f{background:var(--teal)}.lv i.t{background:var(--bar)}
     #skGroups details{border-bottom:1px solid var(--line2);padding:6px 0}#skGroups summary{cursor:pointer;font-weight:600}
+    #skGroups .sk.no>span:first-child{color:var(--dim)}
     #skGroups .sk{display:grid;grid-template-columns:minmax(0,1fr) 70px 110px;gap:10px;padding:4px 0 4px 14px;font-size:13.5px;align-items:center}
     #skAdvice li{margin:6px 0}
     </style>
@@ -1055,7 +1056,7 @@ async function loadSDE(force){
   S.names=Object.assign(await readJ(NAMES_FILE,{}),c.names);
   S.systems=c.systems.filter(x=>x[1]).map(([id,n,sec,reg])=>({id,n,sec:+sec||0,reg}));
   S.sysById=new Map(S.systems.map(x=>[x.id,x]));
-  Object.assign(S,{inv:c.inv||{},groups:c.groups||{},cats:c.cats||{},tg:c.tg||{},tv:c.tv||{},tp:c.tp||{},tech:c.tech||{},pub:c.pub||{},mkt:c.mkt||{},reproc:c.reproc||{},schem:c.schem||{},dec:c.dec||{}});
+  Object.assign(S,{inv:c.inv||{},groups:c.groups||{},cats:c.cats||{},tg:c.tg||{},tv:c.tv||{},tp:c.tp||{},tech:c.tech||{},pub:c.pub||{},mkt:c.mkt||{},reproc:c.reproc||{},schem:c.schem||{},dec:c.dec||{},allSkills:null});
   // Reverse lookups: which T1 blueprint invents a T2 blueprint, skill ids by name, PI schematic by output
   S.invBy=new Map();for(const [bp,iv] of Object.entries(S.inv))for(const [p,q,pr] of iv.products)S.invBy.set(p,{t1:+bp,q,prob:pr,...iv});
   S.byName=new Map();for(const [id,n] of Object.entries(c.names))if(S.pub[id]&&!S.byName.has(n))S.byName.set(n,+id);
@@ -2402,8 +2403,14 @@ function renderSkills(){
   $('skQueue').innerHTML=!d.queueOk?'<p class="dim" style="font-size:13px">Tick "Skill queue" on the Pilot tab (and add esi-skills.read_skillqueue.v1 to your CCP app) to see training.</p>':q.length?'<table>'+q.map(x=>{const end=x.finish_date?new Date(x.finish_date).getTime():null;return '<tr><td>'+esc(S.names[x.skill_id]||'Skill')+' '+ROMAN[x.finished_level]+'</td><td class="num">'+(end?(end>now?dur((end-now)/1e3):'done'):'paused')+'</td></tr>'}).join('')+'</table>':'<p class="dim">Nothing in training.</p>';
   const have=Object.fromEntries(F.list.map(x=>[x[0],x[1]]));
   $('skAdvice').innerHTML=KEY_SKILLS.map(([n,e])=>{const id=S.byName.get(n);if(!id)return '';const l=have[id]||0;return l<5?'<li><b>'+esc(n)+'</b> '+ROMAN[l]+' → '+ROMAN[l+1]+'<span class="dim" style="font-size:12.5px;display:block">'+esc(e)+'</span></li>':''}).join('')||'<li>All key industry and trade skills are at V.</li>';
-  const groups=new Map();for(const [id,a,tr,sp] of F.list){const n=S.names[id]||'Skill '+id;if(t&&!n.toLowerCase().includes(t))continue;const g=S.groups[S.tg[id]]?.[0]||'Other';(groups.get(g)||groups.set(g,[]).get(g)).push({n,a,tr,sp})}
-  $('skGroups').innerHTML=[...groups].sort((a,b)=>a[0].localeCompare(b[0])).map(([g,list])=>'<details'+(t?' open':'')+'><summary>'+esc(g)+' <span class="dim" style="font-weight:400">('+list.length+', '+fmt(list.reduce((a,x)=>a+x.sp,0))+' SP)</span></summary>'+list.sort((a,b)=>a.n.localeCompare(b.n)).map(x=>'<div class="sk"><span>'+esc(x.n)+'</span><span class="lv">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=x.a?'f':i<=x.tr?'t':'')+'"></i>').join('')+'</span><span class="num dim">'+fmt(x.sp)+' SP</span></div>').join('')+'</details>').join('')||'<p class="dim">No skills match.</p>';
+  // every published skill in EVE (category 16), with this pilot's levels where trained
+  if(!S.allSkills){S.allSkills=[];for(const k in S.tg){const id=+k;if(S.groups[S.tg[k]]?.[1]===16&&S.pub[id]&&S.names[id])S.allSkills.push(id)}}
+  const mine=new Map(F.list.map(x=>[x[0],x])),show=$('skShow').value;
+  const ids=new Set([...S.allSkills,...mine.keys()]);
+  const groups=new Map();for(const id of ids){const x=mine.get(id),n=S.names[id]||'Skill '+id;
+    if(show==='trained'&&!x||show==='untrained'&&x)continue;if(t&&!n.toLowerCase().includes(t))continue;
+    const g=S.groups[S.tg[id]]?.[0]||'Other';(groups.get(g)||groups.set(g,[]).get(g)).push(x?{n,a:x[1],tr:x[2],sp:x[3]}:{n,a:0,tr:0,sp:0,no:1})}
+  $('skGroups').innerHTML=[...groups].sort((a,b)=>a[0].localeCompare(b[0])).map(([g,list])=>'<details'+(t?' open':'')+'><summary>'+esc(g)+' <span class="dim" style="font-weight:400">('+list.filter(x=>!x.no).length+' of '+list.length+' trained, '+fmt(list.reduce((a,x)=>a+x.sp,0))+' SP)</span></summary>'+list.sort((a,b)=>a.n.localeCompare(b.n)).map(x=>'<div class="sk'+(x.no?' no':'')+'"><span>'+esc(x.n)+'</span><span class="lv">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=x.a?'f':i<=x.tr?'t':'')+'"></i>').join('')+'</span><span class="num dim">'+(x.no?'not trained':fmt(x.sp)+' SP')+'</span></div>').join('')+'</details>').join('')||'<p class="dim">No skills match.</p>';
   $('skCompareCard').hidden=PI.chars.length<2;
   if(PI.chars.length>1){const cs=PI.chars.map(c=>({c,k:Object.fromEntries((PI.data.get(c.id)?.skillsFull?.list||[]).map(x=>[x[0],x[1]]))}));
     $('skCompare').innerHTML='<thead><tr><th>Skill</th>'+cs.map(x=>'<th class="num">'+esc(x.c.name)+'</th>').join('')+'</tr></thead><tbody>'+KEY_SKILLS.map(([n])=>{const id=S.byName.get(n);if(!id)return '';return '<tr><td>'+esc(n)+'</td>'+cs.map(x=>{const l=x.k[id]||0;return '<td class="num'+(l>=5?' pos':l===0?' dim':'')+'">'+ROMAN[l]+'</td>'}).join('')+'</tr>'}).join('')+'</tbody>'}
@@ -3127,7 +3134,7 @@ function bind(){
   for(const id of ['mnOwner','mnHub','mnYield'])$(id).addEventListener('input',()=>{clearTimeout(aT);aT=setTimeout(renderMining,200)});
   $('piSupply').addEventListener('change',e=>{if(e.target.id==='piSupAll'){S.settings.piSupply={0:e.target.checked,1:e.target.checked,2:e.target.checked,3:e.target.checked};saveSettings();renderPI();return}
     const k=e.target.dataset.sup;if(k!=null){const s=S.settings.piSupply||(S.settings.piSupply={});s[k]=e.target.checked}if(e.target.id==='piSame')S.settings.piSame=e.target.checked;saveSettings();renderPI()});
-  $('skOwner').addEventListener('change',renderSkills);$('skq').addEventListener('input',()=>renderSkills());
+  $('skOwner').addEventListener('change',renderSkills);$('skq').addEventListener('input',()=>renderSkills());$('skShow').addEventListener('change',renderSkills);
   $('incCorp').addEventListener('change',async()=>{await saveChars();await syncPilot(false)});
   $('oKind').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){OV.k=b.dataset.k;renderOrders()}});
   $('oOwner').addEventListener('change',renderOrders);

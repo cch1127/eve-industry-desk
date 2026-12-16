@@ -1,5 +1,9 @@
 # Patch notes
 
+## 1.0.9
+
+- **Skills shows every skill in EVE**, not just trained ones. Untrained skills appear greyed out with empty level boxes and "not trained", and each group shows how many you've trained (for example "3 of 12 trained"). A new dropdown switches between All skills, Trained and Not trained; search works with all three.
+
 ## 1.0.8
 
 - **Stock targets can count hangars only.** Plan > Stock targets now has three ways to count: listed in sell orders, in hangars, or both. Hangar counts can cover every station or just one station you pick (for example only what's in your Jita hangar). You can change how an existing target counts from the new Count column, and low-stock alerts say which one fell short.
