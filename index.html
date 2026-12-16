@@ -255,9 +255,8 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
     .htile.warn b{color:var(--warn)}.htile.bad b{color:var(--neg)}.htile.good b{color:var(--pos)}
     html:not([data-theme=classic]) .htile{background:var(--panel);border:1px solid var(--line)}
     html:not([data-theme=classic]) .htile:hover{border-color:color-mix(in srgb,var(--teal) 60%,transparent);background:var(--panel)}
-    .hgrid{columns:400px;column-gap:18px}
-    .hgrid .card{break-inside:avoid;display:block;margin:0 0 18px}
-    #homeGrid{margin-bottom:-18px}
+    .hgrid{display:flex;gap:18px;align-items:flex-start}
+    .hcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:18px}
     .hgrid .card h3{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
     .hgrid .card h3 button{margin-left:auto;padding:3px 10px;font-size:12px;text-transform:none;letter-spacing:0}
     .hgrid ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14px}
@@ -292,7 +291,7 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
     <section class="card">
       <h2 style="font-size:22px">Appearance</h2>
       <div class="srow"><div class="t"><b>Theme</b><small>Colours for the whole app.</small><div class="swatches" id="themeSw"></div></div><div class="c"><select id="themeSel" title="Theme"></select></div></div>
-      <div class="srow"><div class="t"><b>Interface size</b><small id="zoomNote">Auto picks a size for your screen and window. Ctrl + and Ctrl − also change it, Ctrl 0 resets.</small></div><div class="c"><select id="zoomSel"></select></div></div>
+      <div class="srow"><div class="t"><b>Interface size</b><small id="zoomNote">100% by default. Auto sizes it for your screen and window. Ctrl + and Ctrl − also change it, Ctrl 0 goes back to 100%.</small></div><div class="c"><select id="zoomSel"></select></div></div>
       <div class="srow"><div class="t"><b>Compact sidebar</b><small>Show only icons in the sidebar.</small></div><div class="c"><input type="checkbox" id="setMini"></div></div>
       <div class="srow"><div class="t"><b>Open on startup</b><small>The page the app opens on.</small></div><div class="c"><select id="startTab"></select></div></div>
     </section>
@@ -2054,12 +2053,12 @@ function buildSummary(){
   return {headline:head,sections:sec,compact,snap:cur};
 }
 /* ---------- Settings + interface scale ---------- */
-const ZOOMS=[['auto','Auto (recommended)'],['0.8','80%'],['0.9','90%'],['1','100%'],['1.1','110%'],['1.25','125%'],['1.5','150%'],['1.75','175%'],['2','200%']];
+const ZOOMS=[['auto','Auto (fit to screen)'],['0.8','80%'],['0.9','90%'],['1','100% (default)'],['1.1','110%'],['1.25','125%'],['1.5','150%'],['1.75','175%'],['2','200%']];
 let zoomCur=1;
 function autoZoom(){ // size the UI for the window: real width = CSS width x current zoom
   const w=window.innerWidth*zoomCur;return w<1150?0.85:w<1500?0.95:w<1900?1:w<2300?1.1:w<2900?1.25:w<3500?1.5:1.75}
 function applyZoom(){
-  const pref=(S.settings&&S.settings.zoom)||'auto',z=pref==='auto'?autoZoom():+pref||1;
+  const pref=(S.settings&&S.settings.zoom)||'1',z=pref==='auto'?autoZoom():+pref||1;
   if(Math.abs(z-zoomCur)<0.001)return;zoomCur=z;
   if(window.desk?.setZoom)window.desk.setZoom(z);else document.documentElement.style.zoom=z;
   if($('zoomNote'))$('zoomNote').dataset.z=Math.round(z*100);
@@ -2069,7 +2068,7 @@ const settingsOn=()=>$('settingsView')&&$('settingsView').style.display!=='none'
 function renderSettings(){
   $('themeSel').value=document.documentElement.dataset.theme||'photon';
   for(const b of $('themeSw').children)b.setAttribute('aria-pressed',b.dataset.th===$('themeSel').value);
-  $('zoomSel').value=(S.settings&&S.settings.zoom)||'auto';
+  $('zoomSel').value=(S.settings&&S.settings.zoom)||'1';
   $('zoomSel').options[0].text='Auto (now '+Math.round(zoomCur*100)+'%)';
   $('setMini').checked=$('shell').classList.contains('mini');
   $('setSde').textContent=$('dataInfo').textContent||'Blueprints, names and volumes from CCP.';
@@ -2082,10 +2081,10 @@ function bindSettings(){
   $('zoomSel').onchange=()=>{S.settings.zoom=$('zoomSel').value;saveSettings();applyZoom();renderSettings()};
   $('setMini').onchange=()=>{$('shell').classList.toggle('mini',$('setMini').checked);S.settings.railMini=$('setMini').checked;saveSettings()};
   $('settingsView').addEventListener('click',e=>{const b=e.target.closest('[data-click]');if(b)$(b.dataset.click).click()});
-  let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(((S.settings&&S.settings.zoom)||'auto')==='auto')applyZoom()},200)});
+  let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(((S.settings&&S.settings.zoom)||'1')==='auto')applyZoom()},200)});
   window.addEventListener('keydown',e=>{if(!e.ctrlKey||e.altKey)return;const k=e.key;
     if(k==='='||k==='+'||k==='-'||k==='0'){e.preventDefault();const steps=[0.8,0.9,1,1.1,1.25,1.5,1.75,2];
-      let z=k==='0'?'auto':String(k==='-'?steps.slice().reverse().find(x=>x<zoomCur-0.001)||0.8:steps.find(x=>x>zoomCur+0.001)||2);
+      let z=k==='0'?'1':String(k==='-'?steps.slice().reverse().find(x=>x<zoomCur-0.001)||0.8:steps.find(x=>x>zoomCur+0.001)||2);
       S.settings.zoom=z;saveSettings();applyZoom();status('Interface size: '+(z==='auto'?'Auto ('+Math.round(zoomCur*100)+'%)':Math.round(+z*100)+'%'));if(settingsOn())renderSettings()}});
 }
 
@@ -2135,8 +2134,15 @@ function renderHome(){
   // detail cards from the summary
   $('homeGrid').innerHTML=b.sections.map(x=>{const lk=HOME_LINK.find(([re])=>re.test(x.name));
     return '<section class="card"><h3>'+esc(x.name)+(lk?'<button class="ghost" data-go="'+lk[1]+'">'+esc(lk[2])+' →</button>':'')+'</h3><ul>'+x.lines.map(l=>'<li>'+mdHTML(l)+'</li>').join('')+'</ul></section>'}).join('');
+  layoutHome();
 }
+// place each card in the shortest column, in reading order (no gaps, no split cards)
+function layoutHome(){const g=$('homeGrid');if(!g||!homeOn())return;const cards=[...g.querySelectorAll('section.card')];if(!cards.length)return;
+  const n=Math.max(1,Math.min(cards.length,Math.floor((g.clientWidth+18)/418)));if(g.dataset.n==n&&g.children.length===n&&g.firstElementChild.classList.contains('hcol')&&!g.querySelector(':scope>section'))return;
+  g.innerHTML='';g.dataset.n=n;const cols=Array.from({length:n},()=>{const c=document.createElement('div');c.className='hcol';g.appendChild(c);return c});
+  for(const c of cards){let b=cols[0];for(const x of cols)if(x.offsetHeight<b.offsetHeight)b=x;b.appendChild(c)}}
 function bindHome(){
+  let ht;window.addEventListener('resize',()=>{clearTimeout(ht);ht=setTimeout(()=>{if(homeOn()){const g=$('homeGrid'),cards=[...g.querySelectorAll('section.card')];g.innerHTML='';for(const c of cards)g.appendChild(c);g.dataset.n='';layoutHome()}},150)});
   $('homeView').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){$(g.dataset.go).click();return}
     const a=e.target.closest('[data-act]');if(!a)return;if(a.dataset.act==='sync')$('syncBtn').click();if(a.dataset.act==='prices')$('refresh').click()});
 }

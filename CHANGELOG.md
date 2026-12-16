@@ -1,5 +1,10 @@
 # Patch notes
 
+## 1.0.5
+
+- **100% by default.** The interface now starts at 100% on every screen. "Auto (fit to screen)" is still in Settings > Interface size, and Ctrl 0 goes back to 100%.
+- **Home cards line up cleanly.** Cards are placed into real columns, which removes the stray corner marks under shorter cards and re-flows them when you resize the window.
+
 ## 1.0.4
 
 - **Settings page** (sidebar > App > Settings) with everything in one place: theme (with colour swatches), interface size, compact sidebar, start page, version and update check, patch notes, refresh prices, re-download static data, open the data folder, and Uninstall (moved here from the Pilot page). The theme picker moved out of the header.
