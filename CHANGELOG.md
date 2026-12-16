@@ -1,5 +1,9 @@
 # Patch notes
 
+## 1.0.8
+
+- **Stock targets can count hangars only.** Plan > Stock targets now has three ways to count: listed in sell orders, in hangars, or both. Hangar counts can cover every station or just one station you pick (for example only what's in your Jita hangar). You can change how an existing target counts from the new Count column, and low-stock alerts say which one fell short.
+
 ## 1.0.7
 
 - **Notifications page** (sidebar > Pilot > Notifications). All alerts moved here from the Pilot page: what to alert on (jobs, undercuts, PI extractors, stock, corp structures, ship losses), Windows notifications and the system tray option, phone push (ntfy, Pushover), Discord webhooks, the daily summary and test buttons. Home and Settings link straight to it.

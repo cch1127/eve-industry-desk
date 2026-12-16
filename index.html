@@ -487,11 +487,12 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
     </section>
     <section class="card">
       <h2 style="font-size:20px;margin-bottom:4px">Stock targets</h2>
-      <p class="dim" style="margin:0 0 10px;font-size:13px">Keep a minimum on the market or in your hangars. Counts include every pilot (and the corporation when it's turned on). You'll get a "Low stock" alert when an item falls short.</p>
+      <p class="dim" style="margin:0 0 10px;font-size:13px">Keep a minimum on the market, in your hangars (anywhere or at one station), or both. Counts include every pilot (and the corporation when it's turned on). You'll get a "Low stock" alert when an item falls short.</p>
       <div class="opts">
         <div style="flex:1 1 260px"><label for="stItem">Item</label><div class="srch"><input id="stItem" placeholder="e.g. Hammerhead II" autocomplete="off"><div class="results" id="stRes"></div></div></div>
         <div class="n" style="width:120px"><label for="stQty">Target</label><input id="stQty" type="number" min="1" value="100"></div>
-        <div><label for="stMode">Count</label><select id="stMode"><option value="listed">Listed in sell orders</option><option value="total">Listed + in hangars</option></select></div>
+        <div><label for="stMode">Count</label><select id="stMode"><option value="listed">Listed in sell orders</option><option value="hangars">In hangars</option><option value="total">Listed + in hangars</option></select></div>
+        <div id="stLocBox" hidden style="flex:0 1 300px"><label for="stLoc">Hangar location</label><select id="stLoc"><option value="">Any station</option></select></div>
         <button id="stAdd">Add target</button>
       </div>
       <div class="scroll"><table id="stTab"></table></div>
@@ -1641,8 +1642,9 @@ async function combinePilots(){
   if(!PI.data.size)PI.inv=null;
   // "Have" counts for the calculator cover every pilot's hangars (no blueprint copies)
   const many=PI.chars.length>1;
-  PI.assets=new Map();PI.haveAt=new Map();
+  PI.assets=new Map();PI.haveAt=new Map();PI.haveLoc=new Map();
   for(const it of PI.inv||[]){if(it.bpc)continue;PI.assets.set(it.type,(PI.assets.get(it.type)||0)+it.qty);
+    {const m2=PI.haveLoc.get(it.type)||new Map();m2.set(it.locName,(m2.get(it.locName)||0)+it.qty);PI.haveLoc.set(it.type,m2)}
     const k=it.locName+(many?' ('+it.ownerName+')':''),m=PI.haveAt.get(it.type)||new Map();m.set(k,(m.get(k)||0)+it.qty);PI.haveAt.set(it.type,m)}
   fillOwnerSelects();
   applyPilot();
@@ -2206,7 +2208,7 @@ function checkAlerts(){
     if(end<=now&&now-end<2*day)alertOnce('pi:'+p.pin_id+':'+p.expiry_time,'Extractor stopped on '+(S.locs?.[c.planet_id]?.n||'a planet'),(S.names[p.extractor_details.product_type_id]||'Extraction')+' · '+ownerName(id),'pi')}
   if(AL.prime&&PI.data.size){AL.prime=false;saveAlerts()}
   const dayKey=new Date().toDateString();
-  if(wants('stock'))for(const t of stocks()){const x=stockState(t);if(x.short>0)alertOnce('stock:'+t.id+':'+dayKey,'Low stock: '+(S.names[t.id]||t.id),fmt(x.have)+' of '+fmt(t.target)+' '+(t.mode==='total'?'listed or in hangars':'listed')+' · short '+fmt(x.short),'stock')}
+  if(wants('stock'))for(const t of stocks()){const x=stockState(t);if(x.short>0)alertOnce('stock:'+t.id+':'+(t.mode||'')+':'+(t.loc||'')+':'+dayKey,'Low stock: '+(S.names[t.id]||t.id),fmt(x.have)+' of '+fmt(t.target)+' '+(t.mode==='total'?'listed or in hangars':t.mode==='hangars'?'in hangars':'listed')+(t.mode!=='listed'&&t.loc?' at '+t.loc:'')+' · short '+fmt(x.short),'stock')}
   if(wants('corp')){const fd=S.settings.fuelDays||3;
     for(const c of (PI.corps||new Map()).values()){
       for(const x of c.structures||[]){const nm=x.name||'Structure '+x.structure_id,sys=S.sysById?.get(x.system_id)?.n||'';
@@ -2702,12 +2704,13 @@ let STPICK=null;
 const stocks=()=>S.settings.stock||(S.settings.stock=[]);
 function stockState(t){
   let listed=0;for(const o of PI.orders||[])if(o.type_id===t.id&&!o.is_buy_order)listed+=o.volume_remain;
-  const hang=PI.assets?.get(t.id)||0,have=t.mode==='total'?listed+hang:listed;return{listed,hang,have,short:Math.max(0,t.target-have)};
+  const hang=t.loc?(PI.haveLoc?.get(t.id)?.get(t.loc)||0):(PI.assets?.get(t.id)||0);
+  const have=t.mode==='total'?listed+hang:t.mode==='hangars'?hang:listed;return{listed,hang,have,short:Math.max(0,t.target-have)};
 }
 function renderStock(){
   const list=stocks();
-  $('stTab').innerHTML=list.length?'<thead><tr><th>Item</th><th class="num">Target</th><th class="num">Listed</th><th class="num">In hangars</th><th class="num">Short</th><th></th></tr></thead><tbody>'+list.map((t,i)=>{const x=stockState(t),b=S.products.get(t.id);
-    return '<tr><td>'+esc(S.names[t.id]||t.id)+'<small class="dim" style="display:block">'+(t.mode==='total'?'listed + hangars':'listed only')+'</small></td><td class="num"><input data-sti="'+i+'" type="number" min="1" value="'+t.target+'" style="width:100px;text-align:right;padding:4px 8px"></td><td class="num">'+fmt(x.listed)+'</td><td class="num">'+fmt(x.hang)+'</td><td class="num '+(x.short?'neg':'pos')+'">'+(x.short?fmt(x.short):'✓')+'</td><td style="white-space:nowrap">'+(x.short&&b?'<button class="ghost" data-stplan="'+i+'" style="padding:4px 10px;font-size:13px">Add '+Math.ceil(x.short/b.qty)+' runs to plan</button> ':'')+'<button class="ghost" data-strm="'+i+'" style="padding:4px 10px;font-size:13px">Remove</button></td></tr>'}).join('')+'</tbody>':'<tbody><tr><td class="dim">No targets yet.</td></tr></tbody>';
+  $('stTab').innerHTML=list.length?'<thead><tr><th>Item</th><th class="num">Target</th><th class="num">Listed</th><th class="num">In hangars</th><th>Count</th><th class="num">Short</th><th></th></tr></thead><tbody>'+list.map((t,i)=>{const x=stockState(t),b=S.products.get(t.id);
+    return '<tr><td>'+esc(S.names[t.id]||t.id)+'<small class="dim" style="display:block">'+({total:'listed + hangars',hangars:'in hangars',listed:'listed only'}[t.mode]||'listed only')+(t.mode!=='listed'&&t.loc?' · '+esc(t.loc):'')+'</small></td><td class="num"><input data-sti="'+i+'" type="number" min="1" value="'+t.target+'" style="width:100px;text-align:right;padding:4px 8px"></td><td class="num">'+fmt(x.listed)+'</td><td class="num">'+fmt(x.hang)+'</td><td><select data-stm="'+i+'" style="width:auto;padding:4px 8px;font-size:13px">'+[['listed','Listed'],['hangars','Hangars'],['total','Both']].map(([v,l])=>'<option value="'+v+'"'+(t.mode===v?' selected':'')+'>'+l+'</option>').join('')+'</select></td><td class="num '+(x.short?'neg':'pos')+'">'+(x.short?fmt(x.short):'✓')+'</td><td style="white-space:nowrap">'+(x.short&&b?'<button class="ghost" data-stplan="'+i+'" style="padding:4px 10px;font-size:13px">Add '+Math.ceil(x.short/b.qty)+' runs to plan</button> ':'')+'<button class="ghost" data-strm="'+i+'" style="padding:4px 10px;font-size:13px">Remove</button></td></tr>'}).join('')+'</tbody>':'<tbody><tr><td class="dim">No targets yet.</td></tr></tbody>';
 }
 function renderPlanner(){
   const out=[],now=Date.now();
@@ -2926,10 +2929,14 @@ function bindTools(){
     const d=e.target.closest('[data-ftdel]');if(d){S.settings.doctrines.splice(+d.dataset.ftdel,1);FT.sel=null;saveSettings();renderFits();$('ftDetail').innerHTML='<p class="dim">Doctrine deleted.</p>'}});
   for(const id of ['lsOwner','lsKind'])$(id).addEventListener('change',()=>renderLosses());
   searchBox($('stItem'),$('stRes'),allSource,id=>{STPICK=id;$('stItem').value=S.names[id]});
-  $('stAdd').onclick=()=>{if(!STPICK)return;stocks().push({id:STPICK,target:Math.max(1,+$('stQty').value||1),mode:$('stMode').value});STPICK=null;$('stItem').value='';saveSettings();renderPlan()};
+  const stLocs=()=>{const set=new Set();for(const m of (PI.haveLoc||new Map()).values())for(const k of m.keys())set.add(k);const cur=$('stLoc').value;$('stLoc').innerHTML='<option value="">Any station</option>'+[...set].sort().map(k=>'<option'+(k===cur?' selected':'')+'>'+esc(k)+'</option>').join('')};
+  $('stMode').onchange=()=>{$('stLocBox').hidden=$('stMode').value==='listed';if(!$('stLocBox').hidden)stLocs()};
+  $('stLoc').onfocus=stLocs;
+  $('stAdd').onclick=()=>{if(!STPICK)return;const md=$('stMode').value;stocks().push({id:STPICK,target:Math.max(1,+$('stQty').value||1),mode:md,loc:md!=='listed'&&$('stLoc').value?$('stLoc').value:undefined});STPICK=null;$('stItem').value='';saveSettings();renderPlan()};
   $('stTab').addEventListener('click',e=>{const r=e.target.closest('[data-strm]');if(r){stocks().splice(+r.dataset.strm,1);saveSettings();renderPlan();return}
     const p=e.target.closest('[data-stplan]');if(p){const t=stocks()[+p.dataset.stplan],x=stockState(t),b=S.products.get(t.id),ob=bestOwned(b.bp);(S.settings.plan=S.settings.plan||[]).push({pid:t.id,form:{...getForm(),runs:String(Math.ceil(x.short/b.qty)),me:String(ob?ob.material_efficiency:+$('me').value),te:String(ob?ob.time_efficiency:+$('te').value)}});saveSettings();renderPlan();status('Added '+S.names[t.id]+' to your plan')}});
-  $('stTab').addEventListener('change',e=>{const i=e.target.dataset.sti;if(i!=null){stocks()[+i].target=Math.max(1,+e.target.value||1);saveSettings();renderPlan()}});
+  $('stTab').addEventListener('change',e=>{const i=e.target.dataset.sti;if(i!=null){stocks()[+i].target=Math.max(1,+e.target.value||1);saveSettings();renderPlan();return}
+    const m=e.target.dataset.stm;if(m!=null){stocks()[+m].mode=e.target.value;saveSettings();renderPlan()}});
   $('jpOut').addEventListener('click',e=>{const b=e.target.closest('[data-jpopen]');if(b){$('tabBuild').click();$('runs').value=b.dataset.jpruns;selectProduct(+b.dataset.jpopen)}});
   for(const id of ['lpHub','lpMode','lpCorp'])$(id).addEventListener('change',()=>renderLP());
   $('lpBal').addEventListener('click',e=>{const b=e.target.closest('[data-lpc]');if(b){$('lpCorp').value=b.dataset.lpc;renderLP()}});
