@@ -38,7 +38,8 @@ Needs Node.js LTS. `npm install`, then `npm start` to run, or `npm run build:ins
 | Corp | Structure fuel, timers and services; moon extraction schedule; ore buyback quotes |
 | Losses | Ship losses and kills with ISK values and zKillboard links |
 | Tools | Market cost calculator (every cost to get an item to market) and reprocess-or-sell |
-| Pilot | Logins, permissions, net worth per pilot, job slots, alerts (Windows, Discord, ntfy, Pushover), jobs, blueprints |
+| Pilot | Logins, permissions, net worth per pilot, job slots, jobs, blueprints |
+| Notifications | Alerts to Windows, your phone (ntfy, Pushover) and Discord, plus a daily summary |
 | Logs | Everything the app did, with Copy logs for troubleshooting |
 
 ## Files

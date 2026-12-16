@@ -1,5 +1,9 @@
 # Patch notes
 
+## 1.0.7
+
+- **Notifications page** (sidebar > Pilot > Notifications). All alerts moved here from the Pilot page: what to alert on (jobs, undercuts, PI extractors, stock, corp structures, ship losses), Windows notifications and the system tray option, phone push (ntfy, Pushover), Discord webhooks, the daily summary and test buttons. Home and Settings link straight to it.
+
 ## 1.0.6
 
 - **Home uses fixed-size blocks.** Every detail card is the same size (420 × 290) and every tile is the same size, laid out in a regular grid that leaves empty space at the end of a row instead of stretching. Long cards scroll inside their block.
