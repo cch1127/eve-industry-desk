@@ -1,5 +1,15 @@
 # Patch notes
 
+## 1.1.1
+
+- Buyback quote moved from Corp to Tools
+- Cargo appraisal now shows values only
+- Static data controls moved to Settings
+- Removed duplicate buttons and links
+- Clearer page names in the sidebar
+- Short explanations added to Skills and Corp
+- Fixed an error on Planets before data loads
+
 ## 1.1.0
 
 - New Timeline page: everything coming up across your pilots

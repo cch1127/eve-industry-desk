@@ -4,7 +4,7 @@ An EVE Online industry app for Windows. It prices manufacturing, reactions and i
 
 ## Install
 
-Download **EVE-Industry-Desk-Setup.exe** from the [latest release](../../releases/latest) and run it, then open the **Pilot** tab and click **Log in with EVE Online** for each character. Windows may say "Windows protected your PC" because the installer isn't signed: click **More info**, then **Run anyway**.
+Download **EVE-Industry-Desk-Setup.exe** from the [latest release](../../releases/latest) and run it, then open the **Pilots** page and click **Log in with EVE Online** for each character. Windows may say "Windows protected your PC" because the installer isn't signed: click **More info**, then **Run anyway**.
 
 The app updates itself: it checks for new versions at startup and every 4 hours, downloads them in the background and shows **Restart to update** in the header (closing the app also installs a waiting update). **Settings** has **Check for updates**.
 
@@ -25,9 +25,9 @@ Needs Node.js LTS. `npm install`, then `npm start` to run, or `npm run build:ins
 | Home | Overview of all pilots: net worth, jobs, orders, planets, skills |
 | Timeline | Everything coming up: jobs, planets, skills, moon chunks, orders, contracts, fuel |
 | Build | Profit for one product at every hub, materials, build-or-buy for components, invention with decryptors, add to plan |
-| Scanner | Ranks everything you can build by ISK/hour, with 30-day trade volume |
-| Arbitrage | Hauling deals between hubs after shipping, collateral and every fee, sized by volume and cargo |
-| Plan | Per-hub shopping lists with m³ and courier cost, stock targets, and what each pilot should build next |
+| What to build | Ranks everything you can build by ISK/hour, with 30-day trade volume |
+| Hauling / arbitrage | Hauling deals between hubs after shipping, collateral and every fee, sized by volume and cargo |
+| Production plan | Per-hub shopping lists with m³ and courier cost, stock targets, and what each pilot should build next |
 | Hub prices | Any item's prices across the five hubs, plus a price watchlist with alerts |
 | Assets | Everything your pilots (and corporation) own, where it is, and its value |
 | Orders | Market orders with undercut/outbid checks at their own station, plus contracts |
@@ -36,11 +36,11 @@ Needs Node.js LTS. `npm install`, then `npm start` to run, or `npm run build:ins
 | Skills | Every skill by group, training queue, skill plan with training times, comparison across pilots |
 | Mining | 30-day mining ledger by pilot, system and ore (ore vs refined value), corp moon drill ledgers |
 | LP store | Best ISK per LP for every corporation you have points with |
-| Fits | Price and build-or-buy saved fittings and pasted doctrines; shopping lists |
-| Corp | Structure fuel, timers and services; moon extraction schedule; ore buyback quotes |
-| Losses | Ship losses and kills with ISK values and zKillboard links |
-| Tools | Price list, market cost calculator, reprocess or sell, research and copying, cargo appraisal, moon scan value |
-| Pilot | Logins, permissions, net worth per pilot, job slots, jobs, blueprints |
+| Fittings | Price and build-or-buy saved fittings and pasted doctrines; shopping lists |
+| Corp | Structure fuel, timers and services; moon extraction schedule |
+| Kills and losses | Ship losses and kills with ISK values and zKillboard links |
+| Tools | Price list, market cost calculator, reprocess or sell, research and copying, cargo appraisal, buyback quote, moon scan value |
+| Pilots | Logins, permissions, net worth per pilot, job slots, jobs, blueprints |
 | Notifications | Alerts to Windows, your phone (ntfy, Pushover) and Discord, plus a daily summary |
 | Settings | Theme, interface size, start page, updates, data, backup and restore, uninstall |
 | Logs | Everything the app did, with Copy logs for troubleshooting |
