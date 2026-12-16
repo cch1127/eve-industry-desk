@@ -1,5 +1,9 @@
 # Patch notes
 
+## 1.0.6
+
+- **Home uses fixed-size blocks.** Every detail card is the same size (420 × 290) and every tile is the same size, laid out in a regular grid that leaves empty space at the end of a row instead of stretching. Long cards scroll inside their block.
+
 ## 1.0.5
 
 - **100% by default.** The interface now starts at 100% on every screen. "Auto (fit to screen)" is still in Settings > Interface size, and Ctrl 0 goes back to 100%.

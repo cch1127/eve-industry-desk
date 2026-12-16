@@ -248,15 +248,17 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
     .hero .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
     .spark{width:100%;height:150px;display:block}
     .spark .ln{fill:none;stroke:var(--teal);stroke-width:2}.spark .ar{fill:var(--teal);opacity:.12}
-    .htiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+    .htiles{display:grid;grid-template-columns:repeat(auto-fill,200px);grid-auto-rows:92px;gap:12px;justify-content:start}
     .htile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 16px;font-weight:400}
     .htile b{font:700 28px/1.1 "Exo 2",Inter,sans-serif;font-variant-numeric:tabular-nums}
     .htile span{font-size:12.5px;color:var(--dim);letter-spacing:.04em}
     .htile.warn b{color:var(--warn)}.htile.bad b{color:var(--neg)}.htile.good b{color:var(--pos)}
     html:not([data-theme=classic]) .htile{background:var(--panel);border:1px solid var(--line)}
     html:not([data-theme=classic]) .htile:hover{border-color:color-mix(in srgb,var(--teal) 60%,transparent);background:var(--panel)}
-    .hgrid{display:flex;gap:18px;align-items:flex-start}
-    .hcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:18px}
+    .hgrid{display:grid;grid-template-columns:repeat(auto-fill,420px);grid-auto-rows:290px;gap:18px;justify-content:start}
+    .hgrid>.card{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+    .hgrid>.card ul{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;padding-right:4px}
+    @media(max-width:560px){.hgrid{grid-template-columns:minmax(0,1fr)}}
     .hgrid .card h3{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
     .hgrid .card h3 button{margin-left:auto;padding:3px 10px;font-size:12px;text-transform:none;letter-spacing:0}
     .hgrid ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14px}
@@ -2136,13 +2138,8 @@ function renderHome(){
     return '<section class="card"><h3>'+esc(x.name)+(lk?'<button class="ghost" data-go="'+lk[1]+'">'+esc(lk[2])+' →</button>':'')+'</h3><ul>'+x.lines.map(l=>'<li>'+mdHTML(l)+'</li>').join('')+'</ul></section>'}).join('');
   layoutHome();
 }
-// place each card in the shortest column, in reading order (no gaps, no split cards)
-function layoutHome(){const g=$('homeGrid');if(!g||!homeOn())return;const cards=[...g.querySelectorAll('section.card')];if(!cards.length)return;
-  const n=Math.max(1,Math.min(cards.length,Math.floor((g.clientWidth+18)/418)));if(g.dataset.n==n&&g.children.length===n&&g.firstElementChild.classList.contains('hcol')&&!g.querySelector(':scope>section'))return;
-  g.innerHTML='';g.dataset.n=n;const cols=Array.from({length:n},()=>{const c=document.createElement('div');c.className='hcol';g.appendChild(c);return c});
-  for(const c of cards){let b=cols[0];for(const x of cols)if(x.offsetHeight<b.offsetHeight)b=x;b.appendChild(c)}}
+function layoutHome(){}
 function bindHome(){
-  let ht;window.addEventListener('resize',()=>{clearTimeout(ht);ht=setTimeout(()=>{if(homeOn()){const g=$('homeGrid'),cards=[...g.querySelectorAll('section.card')];g.innerHTML='';for(const c of cards)g.appendChild(c);g.dataset.n='';layoutHome()}},150)});
   $('homeView').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){$(g.dataset.go).click();return}
     const a=e.target.closest('[data-act]');if(!a)return;if(a.dataset.act==='sync')$('syncBtn').click();if(a.dataset.act==='prices')$('refresh').click()});
 }
