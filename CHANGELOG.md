@@ -1,5 +1,11 @@
 # Patch notes
 
+## 1.2.2
+
+- Timeline and Skills update right after a sync
+- Skill times follow EVE after adding skill points
+- Sync now no longer re-checks missing corp roles every click
+
 ## 1.2.1
 
 - New Sync now button at the top: pilots, corp, prices, undercuts and watchlist

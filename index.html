@@ -1836,6 +1836,8 @@ function renderAcct(){
   mergeJournal();showNextSync();
   if(homeOn())setTimeout(renderHome,0);
   if($('incomeView')&&$('incomeView').style.display!=='none')setTimeout(renderIncome,0);
+  if($('timelineView')&&$('timelineView').style.display!=='none')setTimeout(renderTimeline,0);
+  if($('skillsView')&&$('skillsView').style.display!=='none')setTimeout(()=>{renderSkills();renderSkillPlan()},0);
   const sum=PI.summary||new Map(),list=PI.chars.map(c=>({c,x:sum.get(c.id)})).sort((a,b)=>(b.x?.total||0)-(a.x?.total||0));
   const T=list.reduce((t,{x})=>{if(x){t.w+=x.wallet||0;t.a+=x.assets;t.o+=x.sellV+x.escrow;t.j+=x.jobs}return t},{w:0,a:0,o:0,j:0});
   const max=Math.max(1,...list.map(({x})=>x?.total||0));
@@ -2265,7 +2267,7 @@ function skillQueue(d){
     const ms=rate&&need!=null?need/rate*6e4:(f&&s0&&f>s0?f-s0:null);
     let end;
     if(t==null)end=f??(ms!=null?now+ms:null);                                  // the skill in training: EVE's time is right
-    else{const est=ms!=null?t+ms:null;end=f&&(est==null||f>=t+ms*0.9)?f:(est??t)} // later skills start when the previous one ends
+    else{const est=ms!=null?t+ms:null;end=f&&f>t?f:(est??t)} // EVE's time unless it is out of order, then estimate from when the previous one ends
     if(end!=null&&t!=null&&end<t)end=t;if(end!=null)t=end;
     return {...x,end};
   });
@@ -2787,7 +2789,7 @@ async function syncCorps(force){
     for(const ch of chars){
       status('Syncing corporation data via '+ch.name+'…');
       const g=async(path,all,sc)=>{if(!hasScope(ch,sc))return null;const k=ch.id+' '+path.replace(/\/\d+$/,'/{id}');
-        if(!force&&corpDeny[k]&&Date.now()-corpDeny[k]<12*36e5)return null;
+        if(corpDeny[k]&&Date.now()-corpDeny[k]<(force?36e5:12*36e5))return null; // Sync now re-checks after 1 hour, automatic syncs after 12
         try{const r=all?await authAll(ch,path):await authGet(ch,path);if(corpDeny[k]){delete corpDeny[k];writeJ('corp-access.json',corpDeny)}return r}
         catch(e){if(/HTTP 403/.test(e.message)){if(!corpDeny[k])log('info',ch.name+' has no corp role for '+path.split('/').slice(3).join('/')+'; will check again in 12 hours');corpDeny[k]=Date.now();writeJ('corp-access.json',corpDeny)}else log('info','Corp '+path.split('/').pop()+' failed for '+ch.name+': '+e.message);return null}};
       const base='/corporations/'+cid;
