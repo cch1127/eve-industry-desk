@@ -1,5 +1,13 @@
 # Patch notes
 
+## 1.2.0
+
+- New Income and expenses page
+- Every wallet entry, with filters by period, pilot, type and in/out
+- Totals by type, and readable details for market trades
+- Profit over time chart moved there from Trading
+- Fixed wallet history keeping only one entry per pilot
+
 ## 1.1.10
 
 - Pilots sync every 30 minutes instead of every 5

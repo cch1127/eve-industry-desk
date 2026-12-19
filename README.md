@@ -31,7 +31,8 @@ Needs Node.js LTS. `npm install`, then `npm start` to run, or `npm run build:ins
 | Hub prices | Any item's prices across the five hubs, plus a price watchlist with alerts |
 | Assets | Everything your pilots (and corporation) own, where it is, and its value |
 | Orders | Market orders with undercut/outbid checks at their own station, plus contracts |
-| Trading | Real results from your wallet: sales, purchases, fees, profit per item, real profit per build, and profit over time |
+| Income and expenses | Every wallet entry across all pilots, totals by type, profit over time |
+| Trading | Real results from your wallet: sales, purchases, fees, profit per item, real profit per build |
 | Planets | Colonies, extractor timers, factories, storage, and PI product profit |
 | Skills | Every skill by group, training queue, skill plan with training times, comparison across pilots |
 | Mining | 30-day mining ledger by pilot, system and ore (ore vs refined value), corp moon drill ledgers |
