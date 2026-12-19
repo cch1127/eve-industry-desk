@@ -1,5 +1,11 @@
 # Patch notes
 
+## 1.2.1
+
+- New Sync now button at the top: pilots, corp, prices, undercuts and watchlist
+- Countdown to the next automatic sync next to it
+- Automatic sync timer restarts after a manual sync
+
 ## 1.2.0
 
 - New Income and expenses page

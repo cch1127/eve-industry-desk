@@ -50,6 +50,8 @@ header{flex-wrap:wrap;row-gap:6px}
   <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.66 5v10L12 22l-8.66-5V7z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7l4.33 2.5v5L12 17l-4.33-2.5v-5z" fill="currentColor" opacity=".55"/></svg><h1>EVE Industry <b>Desk</b></h1>
   <span id="status">Starting…</span>
   <button id="updPill" hidden></button>
+  <span id="nextSync" class="dim" style="font-size:12.5px;white-space:nowrap" hidden></span>
+  <button id="syncNow" title="Sync pilots, corporation, prices, undercut checks and watchlist right now">Sync now</button>
   <button class="ghost" id="refresh" title="Fetch fresh prices and indices">Refresh prices</button>
 </header>
 
@@ -299,7 +301,7 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
     </section>
     <section class="card">
       <h2 style="font-size:22px">Data</h2>
-      <div class="srow"><div class="t"><b>Sync pilots every</b><small>How often the app re-reads your pilots from EVE while it runs. "Sync all pilots" on Home syncs right away.</small></div><div class="c"><select id="syncMin"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="0">Only when I click Sync</option></select></div></div>
+      <div class="srow"><div class="t"><b>Sync pilots every</b><small>How often the app re-reads your pilots from EVE while it runs. "Sync now" at the top syncs everything right away.</small></div><div class="c"><select id="syncMin"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="0">Only when I click Sync</option></select></div></div>
       <div class="srow"><div class="t"><b>EVE static data</b><small id="dataInfo">Blueprints, names and volumes from CCP.</small></div><div class="c"><button class="ghost" id="resde">Re-download</button></div></div>
       <div class="srow"><div class="t"><b>Data folder</b><small>Settings, pilots, cache and logs live in your user folder under .eve-industry-desk.</small></div><div class="c"><button class="ghost" data-click="logOpen">Open folder</button></div></div>
 
@@ -1831,7 +1833,7 @@ function fillOwnerSelects(){
     el.innerHTML=opts+(withCorp?corpOpts:'');el.value=[...el.options].some(o=>o.value===v)?v:(id==='skOwner'&&PI.active?String(PI.active):'all');el.hidden=PI.chars.length<2&&!(withCorp&&corpOpts)}
 }
 function renderAcct(){
-  mergeJournal();
+  mergeJournal();showNextSync();
   if(homeOn())setTimeout(renderHome,0);
   if($('incomeView')&&$('incomeView').style.display!=='none')setTimeout(renderIncome,0);
   const sum=PI.summary||new Map(),list=PI.chars.map(c=>({c,x:sum.get(c.id)})).sort((a,b)=>(b.x?.total||0)-(a.x?.total||0));
@@ -1906,8 +1908,10 @@ function bindPilot(){
   $('bpFilter').addEventListener('input',renderBPs);
   $('bpOwner').addEventListener('change',renderBPs);
   // automatic pilot sync: every 30 minutes by default (Settings > Data > Sync pilots every)
-  let lastAuto=Date.now();
-  setInterval(()=>{const m=+(S.settings.syncMin??30);if(!m||!PI.chars.length||syncing||Date.now()-lastAuto<m*60e3)return;lastAuto=Date.now();syncPilot(false).catch(e=>log('error','Auto-sync failed',e))},60e3);
+  lastAuto=Date.now();
+  setInterval(()=>{const m=+(S.settings.syncMin??30);if(!m||!PI.chars.length||syncing||Date.now()-lastAuto<m*60e3)return;lastAuto=Date.now();showNextSync();syncPilot(false).catch(e=>log('error','Auto-sync failed',e))},60e3);
+  showNextSync();
+  $('syncNow').onclick=syncEverything;
   $('bpKind').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){BPV.k=b.dataset.k;renderBPs()}});
   const sortBy=th=>{if(!th)return;const k=th.dataset.s;if(BPV.s===k)BPV.d=-BPV.d;else{BPV.s=k;BPV.d=k==='n'||k==='kind'||k==='own'?1:-1}renderBPs()};
   $('bps').tHead.addEventListener('click',e=>sortBy(e.target.closest('th[data-s]')));
@@ -2116,7 +2120,7 @@ const until=t=>dur(Math.max(0,(t-Date.now())/1e3));
 // live countdowns: <span class="cd" data-t=ms> ticks every second
 const cdFmt=sec=>{sec=Math.max(0,Math.floor(sec));const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60),x=sec%60;return d?d+'d '+h+'h '+m+'m '+x+'s':h?h+'h '+m+'m '+x+'s':m+'m '+x+'s'};
 const cdh=(t,done,pre)=>{t=+new Date(t);const l=(t-Date.now())/1e3;return '<span class="cd" data-t="'+t+'"'+(done?' data-done="'+esc(done)+'"':'')+(pre?' data-pre="'+esc(pre)+'"':'')+'>'+(l>0?esc(pre||'')+cdFmt(l):esc(done||'done'))+'</span>'};
-setInterval(()=>{const now=Date.now();for(const el of document.querySelectorAll('#app>main:not([style*="none"]) .cd, aside .cd')){const l=(+el.dataset.t-now)/1e3;el.textContent=l>0?(el.dataset.pre||'')+cdFmt(l):(el.dataset.done||'done');if(l<=0)el.classList.add('cddone')}},1000);
+setInterval(()=>{const now=Date.now();for(const el of document.querySelectorAll('#app>main:not([style*="none"]) .cd, aside .cd, header .cd')){const l=(+el.dataset.t-now)/1e3;el.textContent=l>0?(el.dataset.pre||'')+cdFmt(l):(el.dataset.done||'done');if(l<=0)el.classList.add('cddone')}},1000);
 function buildSummary(live){
   const U=live?(t=>'\u0001'+(+new Date(t))+'\u0002'):until; // Home turns these marks into live countdowns
   const now=Date.now(),day=864e5,cur=nwNow()||{total:0,w:0,a:0,o:0,c:{},corp:0},sec=[];
@@ -2230,6 +2234,22 @@ async function checkWatch(force){
     alertOnce('watch:'+w.id+':'+w.hub+':'+w.side+':'+w.op+':'+w.price+':'+day,(S.names[w.id]||'Item')+' '+(w.op==='below'?'below ':'above ')+short(w.price)+' at '+hub.split(' ')[0],
       (w.side==='sell'?'Lowest sell ':'Highest buy ')+fmt2(v)+' ISK at '+hub+' (your price '+fmt2(w.price)+')','watch')}
   if($('hubsView').style.display!=='none')renderWatch();
+}
+
+/* ---------- sync now (everything, keeps the automatic timer) ---------- */
+let lastAuto=Date.now(),syncAllBusy=false;
+function showNextSync(){const m=+(S.settings?.syncMin??30),el=$('nextSync');if(!el)return;
+  if(!m||!PI.chars.length){el.hidden=true;return}el.hidden=false;el.innerHTML='Next sync '+cdh(lastAuto+m*60e3,'soon','in ')}
+async function syncEverything(){
+  if(syncAllBusy)return;syncAllBusy=true;const b=$('syncNow');b.disabled=true;b.textContent='Syncing…';
+  try{
+    if(PI.chars.length){await syncPilot(true)}
+    await $('refresh').onclick();
+    if(PI.orders?.length)await checkOrderPrices(true).catch(e=>log('warn','Undercut check',e));
+    await checkWatch(true).catch(()=>{});
+    lastAuto=Date.now();showNextSync();status('Everything synced at '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));
+  }catch(e){status('Sync failed: '+e.message);log('error','Sync now failed',e)}
+  finally{syncAllBusy=false;b.disabled=false;b.textContent='Sync now'}
 }
 
 /* ---------- skill queue schedule (skills train one at a time, in queue order) ---------- */
@@ -2534,7 +2554,7 @@ function bindSettings(){
   $('themeSw').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;$('themeSel').value=b.dataset.th;$('themeSel').dispatchEvent(new Event('change'))};
   $('zoomSel').innerHTML=ZOOMS.map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('');
   $('zoomSel').onchange=()=>{S.settings.zoom=$('zoomSel').value;saveSettings();applyZoom();renderSettings()};
-  $('syncMin').onchange=()=>{S.settings.syncMin=+$('syncMin').value;saveSettings();status($('syncMin').value==='0'?'Pilots sync only when you click Sync':'Pilots sync every '+$('syncMin').selectedOptions[0].text)};
+  $('syncMin').onchange=()=>{S.settings.syncMin=+$('syncMin').value;saveSettings();showNextSync();status($('syncMin').value==='0'?'Pilots sync only when you click Sync':'Pilots sync every '+$('syncMin').selectedOptions[0].text)};
   $('setMini').onchange=()=>{$('shell').classList.toggle('mini',$('setMini').checked);S.settings.railMini=$('setMini').checked;saveSettings()};
   $('settingsView').addEventListener('click',e=>{const b=e.target.closest('[data-click]');if(b)$(b.dataset.click).click()});
   let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(((S.settings&&S.settings.zoom)||'1')==='auto')applyZoom()},200)});
@@ -2571,7 +2591,7 @@ function renderHome(){
   $('homeHero').innerHTML='<div><div class="hi">'+greet+', '+esc(lead.name)+'</div><div class="nw">'+short(cur.total)+'<small>ISK net worth</small></div>'+
     '<div class="dl">'+([dl(d24,'24h'),dl(d7,'7 days')].filter(Boolean).join('')||'<span class="dim">Change shows here after a few hourly snapshots.</span>')+'</div>'+
     '<div class="dim" style="font-size:13px;margin-top:6px">'+PI.chars.length+' pilot'+(PI.chars.length>1?'s':'')+' · wallets '+short(cur.w||0)+' · assets '+short(cur.a||0)+' · orders '+short(cur.o||0)+(cur.corp?' · corp '+short(cur.corp):'')+'</div>'+
-    '<div class="acts"><button data-act="sync">Sync all pilots</button><button class="ghost" data-go="tabNotify">Notifications</button></div></div><div>'+sparkSVG(hist)+'</div>';
+    '<div class="acts"><button data-act="sync">Sync now</button><button class="ghost" data-go="tabNotify">Notifications</button></div></div><div>'+sparkSVG(hist)+'</div>';
   // tiles
   const jobs=PI.jobs||[],ready=jobs.filter(j=>new Date(j.end_date)<=now).length,running=jobs.length-ready;
   let idle=0;for(const c of PI.chars){const x=PI.summary?.get(c.id)?.slots;if(x)idle+=(x.m[1]-x.m[0])+(x.s[1]-x.s[0])+(x.r[1]-x.r[0])}
@@ -2594,7 +2614,7 @@ function layoutHome(){}
 function bindHome(){
   setInterval(()=>{if(homeOn()&&!document.hidden)renderHome()},30000);
   $('homeView').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){$(g.dataset.go).click();return}
-    const a=e.target.closest('[data-act]');if(!a)return;if(a.dataset.act==='sync')$('syncBtn').click();if(a.dataset.act==='prices')$('refresh').click()});
+    const a=e.target.closest('[data-act]');if(!a)return;if(a.dataset.act==='sync')syncEverything();if(a.dataset.act==='prices')$('refresh').click()});
 }
 function discordFields(sections,budget){
   const f=[];let used=0;
