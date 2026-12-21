@@ -1,5 +1,12 @@
 # Patch notes
 
+## 1.3.0
+
+- New Mail page: read each pilot's EVE mail, or all pilots together
+- Filter by inbox, sent, corp or alliance, unread only, or search
+- Load older mail; links open in your browser
+- New "EVE mail" permission: tick it on Pilots and log in again
+
 ## 1.2.2
 
 - Timeline and Skills update right after a sync

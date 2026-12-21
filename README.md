@@ -42,6 +42,7 @@ Needs Node.js LTS. `npm install`, then `npm start` to run, or `npm run build:ins
 | Kills and losses | Ship losses and kills with ISK values and zKillboard links |
 | Tools | Price list, market cost calculator, reprocess or sell, research and copying, cargo appraisal, buyback quote, moon scan value |
 | Pilots | Logins, permissions, net worth per pilot, job slots, jobs, blueprints |
+| Mail | Read each pilot's EVE mail (read-only) |
 | Notifications | Alerts to Windows, your phone (ntfy, Pushover) and Discord, plus a daily summary |
 | Settings | Theme, interface size, start page, updates, data, backup and restore, uninstall |
 | Logs | Everything the app did, with Copy logs for troubleshooting |
