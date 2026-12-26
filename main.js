@@ -234,6 +234,7 @@ ipcMain.handle('notify', (_e, { title, body }) => {
   const n = new Notification({ title: String(title).slice(0, 120), body: String(body).slice(0, 300), icon: path.join(__dirname, 'icon.png') });
   n.on('click', showWin); n.show(); return true;
 });
+ipcMain.handle('tray-tip', (_e, t) => { if (tray) tray.setToolTip(String(t || 'EVE Industry Desk').slice(0, 127)); return true; });
 ipcMain.handle('set-tray', (_e, on) => {
   closeToTray = !!on;
   if (on && !tray) {

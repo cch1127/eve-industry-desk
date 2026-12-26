@@ -36,6 +36,7 @@ contextBridge.exposeInMainWorld('desk', {
   onUpdate: cb => ipcRenderer.on('update', (_e, st) => cb(st)),
   notify: (title, body) => ipcRenderer.invoke('notify', { title, body }),
   setTray: on => ipcRenderer.invoke('set-tray', on),
+  trayTip: t => ipcRenderer.invoke('tray-tip', t),
   onTraySync: cb => ipcRenderer.on('tray-sync', () => cb()),
   info: { version: require('./package.json').version, electron: process.versions.electron, platform: process.platform, arch: process.arch }
 });

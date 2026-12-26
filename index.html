@@ -50,6 +50,7 @@ header{flex-wrap:wrap;row-gap:6px}
   <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.66 5v10L12 22l-8.66-5V7z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7l4.33 2.5v5L12 17l-4.33-2.5v-5z" fill="currentColor" opacity=".55"/></svg><h1>EVE Industry <b>Desk</b></h1>
   <span id="status">Starting…</span>
   <button id="updPill" hidden></button>
+  <button class="ghost" id="qsBtn" title="Search items and pages (Ctrl+K)" style="white-space:nowrap">Search <span class="dim" style="font-size:12px">Ctrl K</span></button>
   <span id="nextSync" class="dim" style="font-size:12.5px;white-space:nowrap" hidden></span>
   <button id="syncNow" title="Sync pilots, corporation, prices, undercut checks and watchlist right now">Sync now</button>
   <button class="ghost" id="refresh" title="Fetch fresh prices and indices">Refresh prices</button>
@@ -292,6 +293,7 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
       <div class="srow"><div class="t"><b>Theme</b><small>Colours for the whole app.</small><div class="swatches" id="themeSw"></div></div><div class="c"><select id="themeSel" title="Theme"></select></div></div>
       <div class="srow"><div class="t"><b>Interface size</b><small id="zoomNote">100% by default. Auto sizes it for your screen and window. Ctrl + and Ctrl − also change it, Ctrl 0 goes back to 100%.</small></div><div class="c"><select id="zoomSel"></select></div></div>
       <div class="srow"><div class="t"><b>Compact sidebar</b><small>Show only icons in the sidebar.</small></div><div class="c"><input type="checkbox" id="setMini"></div></div>
+      <div class="srow"><div class="t"><b>Keyboard shortcuts</b><small>Ctrl K search · Ctrl 1 Home · 2 Timeline · 3 Build · 4 What to build · 5 Hub prices · 6 Orders · 7 Income and expenses · 8 Pilots · 9 Settings · Ctrl + / − / 0 size</small></div><div class="c"></div></div>
       <div class="srow"><div class="t"><b>Open on startup</b><small>The page the app opens on.</small></div><div class="c"><select id="startTab"></select></div></div>
     </section>
     <section class="card">
@@ -336,8 +338,19 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
         <label class="inl"><input type="checkbox" data-al="corp" checked> Corp fuel, reinforcement, moon chunks</label>
         <label class="inl"><input type="checkbox" data-al="loss" checked> Ship lost</label>
         <label class="inl"><input type="checkbox" data-al="watch" checked> Price watchlist</label>
+        <label class="inl"><input type="checkbox" data-al="mail" checked> New EVE mail</label>
+        <label class="inl"><input type="checkbox" data-al="skills" checked> Skill queue running low</label>
+        <label class="inl"><input type="checkbox" data-al="wallet" checked> Low wallet</label>
         <label class="inl"><input type="checkbox" data-al="tray"> Keep running in the system tray when closed</label>
         <button class="ghost" id="alTest">Send a test alert</button>
+      </div>
+      <div class="opts" style="margin:12px 0 0">
+        <div class="n" style="width:170px"><label for="cfgPi">Warn before PI stops</label><select id="cfgPi"><option value="0">Only when stopped</option><option value="2">2 hours before</option><option value="6">6 hours before</option><option value="12">12 hours before</option><option value="24">24 hours before</option></select></div>
+        <div class="n" style="width:170px"><label for="cfgSk">Skill queue low at</label><select id="cfgSk"><option value="6">Under 6 hours</option><option value="12">Under 12 hours</option><option value="24">Under 1 day</option><option value="48">Under 2 days</option></select></div>
+        <div class="n" style="width:170px"><label for="cfgOrd">Orders expiring within</label><select id="cfgOrd"><option value="0">Don't warn</option><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="7">7 days</option></select></div>
+        <div class="n" style="width:190px"><label for="cfgWal">Low wallet below (ISK)</label><input id="cfgWal" type="number" min="0" step="1000000" placeholder="0 = off"></div>
+        <div class="n" style="width:150px"><label for="cfgSnd">Alert sound</label><select id="cfgSnd"><option value="off">Off</option><option value="chime">Chime</option><option value="ping">Ping</option><option value="alarm">Alarm</option></select></div>
+        <button class="ghost" id="sndTest" style="align-self:flex-end">Play</button>
       </div>
       <p class="dim" style="font-size:12.5px;margin:8px 0 0">The ticks above are for Windows notifications. Alerts are checked while the app is running; with the tray option on, closing the window keeps it running next to the clock (right-click the tray icon to quit).</p>
       <style>
@@ -440,8 +453,9 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
       <h2 style="font-size:26px;margin-bottom:10px">Compare an item across hubs</h2>
       <div class="srch" style="max-width:420px"><input id="hq" placeholder="Any item: Tritanium, PLEX, Hobgoblin II…" autocomplete="off"><div class="results" id="hqres"></div></div>
     </section>
+    <section class="card" id="favCard"><h3 style="font-size:14px;margin:0 0 10px">Favourites</h3><div id="favBox"></div></section>
     <section class="card">
-      <h2 id="hname" style="font-size:22px;margin-bottom:10px">—</h2>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px"><h2 id="hname" style="font-size:22px;margin:0">—</h2><button class="ghost" id="favStar" hidden style="padding:4px 12px;font-size:13px">☆ Add to favourites</button></div>
       <div class="scroll"><table id="htab"><thead><tr><th>Hub</th><th class="num">Lowest sell</th><th class="num">Highest buy</th><th class="num">Spread</th><th class="num">Sell volume</th><th class="num">Buy volume</th></tr></thead><tbody></tbody></table></div>
       <p class="dim" style="font-size:12.5px">Green marks the cheapest place to buy and the best place to sell instantly.</p>
       <div class="bar2" style="margin-top:8px"><h3 style="font-size:16px;margin-right:auto">Price history</h3><select id="hHub2" style="width:auto"></select></div>
@@ -943,7 +957,7 @@ main{padding:18px 22px;display:flex;flex-direction:column;gap:18px}
     .char.on{border-color:var(--teal)}
     .char img{width:56px;height:56px;border-radius:8px;background:var(--field)}
     .char b{font-size:16px;display:block}
-    .char .x{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
+    .char .x{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap}.char .pst input{width:34px;height:30px;padding:2px;border-radius:var(--r);cursor:pointer}.char .pnick{width:120px;font-size:13px;padding:5px 8px}
     .char .x button{padding:5px 10px;font-size:13px}
     .prog{height:6px;background:var(--field);border-radius:3px;overflow:hidden;margin-top:4px}.prog i{display:block;height:100%;background:var(--teal)}
     </style>
@@ -1093,7 +1107,18 @@ html:not([data-theme=classic]) #saved button:hover,html:not([data-theme=classic]
 .cd{font-variant-numeric:tabular-nums}.cddone{color:var(--pos)}
     .who{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:3px 10px 3px 4px;border-radius:999px;background:color-mix(in srgb,var(--pc) 16%,transparent);border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);color:var(--ink);justify-self:start;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
     .who i{flex:none;width:18px;height:18px;border-radius:50%;background:var(--pc);color:#000;font:700 10px/18px Inter,sans-serif;text-align:center;font-style:normal}
+#qs{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
+#qs[hidden]{display:none}
+#qs .qbox{width:min(640px,92vw);background:var(--panel);border:1px solid var(--teal);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#qsIn{width:100%;font-size:17px;padding:14px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;border-radius:0;box-shadow:none!important}
+#qsList{max-height:55vh;overflow:auto}
+.qsr{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 14px;cursor:pointer;border-bottom:1px solid var(--line2)}
+.qsr.on,.qsr:hover{background:var(--sel)}.qsr .qk{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}.qsr .qa{display:flex;gap:6px}.qsr .qa button{padding:3px 10px;font-size:12px}
+#qs .qhint{padding:8px 14px;font-size:12px;color:var(--dim)}
+#favStar.on{border-color:var(--warn)!important;color:var(--warn)}
 </style>
+
+<div id="qs" hidden><div class="qbox"><input id="qsIn" placeholder="Search items, pages and pilots…" autocomplete="off"><div id="qsList"></div><div class="qhint">↑ ↓ to choose · Enter opens prices or the page · Shift+Enter opens Build · Esc closes · Ctrl+1–9 jump to pages</div></div></div>
 
 <script>
 const THEMES=[['photon','EVE Photon'],['amarr','Amarr gold'],['caldari','Caldari steel'],['gallente','Gallente green'],['minmatar','Minmatar rust'],['trig','Triglavian red'],['classic','Classic (original)']];
@@ -1300,6 +1325,7 @@ async function prices(ids,force,bulk){
     if(bulk)status('Fetching prices for '+need.length.toLocaleString()+' items at 5 hubs…');
     const res=await pool(HUBS,5,async h=>{try{return await hubPricesFuzz(h,need)}catch(e){if(bulk)throw new Error('Fuzzwork Market is not responding, so a full scan is not possible right now');console.warn('fuzzwork failed, using ESI',e);return await hubPricesESI(h,need)}});
     for(const id of need){const e={t:now};HUBS.forEach((h,i)=>e[h.k]=res[i][id]||{sell:null,buy:null,sv:0,bv:0});S.prices.set(id,e)}
+    snapPrices(need).catch(()=>{});
   }
   status('Prices updated '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));
   return Object.fromEntries(ids.map(id=>[id,S.prices.get(id)]));
@@ -1563,7 +1589,7 @@ const allSource=()=>allList||(allList=Object.entries(S.names).filter(([,n])=>n&&
 /* ---------- hub compare ---------- */
 let HUBLAST=null;
 async function showHub(id){
-  histSetup();HUBLAST=id;showHistory($('histHubs'),id,$('hHub2').value,90);
+  histSetup();HUBLAST=id;setTimeout(renderFavs,0);showHistory($('histHubs'),id,$('hHub2').value,90);
   $('hq').value='';$('hname').textContent=S.names[id]||'Type '+id;
   const tb=$('htab').tBodies[0];tb.innerHTML='<tr><td colspan="6" class="dim">Loading…</td></tr>';
   try{const p=(await prices([id],true))[id];
@@ -1876,7 +1902,7 @@ function renderAcct(){
   $('netWorth').innerHTML=PI.chars.length?[[short(T.w+T.a+T.o)+' ISK','estimated net worth'+(PI.chars.length>1?', all pilots':'')],[short(T.w),'in wallets'],[short(T.a),'in assets'],[short(T.o),'in market orders'],[String(PI.chars.length),PI.chars.length===1?'pilot':'pilots'],[String(T.j),'jobs running']].map((k,i)=>'<div'+(i===0?' class="big"':'')+'><b>'+esc(k[0])+'</b><small>'+esc(k[1])+'</small></div>').join(''):'';
   $('chars').innerHTML=list.length?list.map(({c,x})=>'<div class="char'+(c.id===PI.active?' on':'')+'"><img data-pid="'+c.id+'" alt=""><div class="cinfo"><b>'+esc(c.name)+(c.id===PI.active?' <span class="badge">Builder</span>':'')+(c.stale?' <span class="badge warn">Log in again</span>':(c.scopes&&selectedScopes().some(sc=>!c.scopes.includes(sc))?' <span class="badge warn" title="This login is missing some of the permissions you ticked. Log in as this character again.">Log in again for new permissions</span>':''))+'</b>'+
     (x?'<div class="cnum"><span><small>Wallet</small>'+short(x.wallet)+'</span><span><small>Assets</small>'+short(x.assets)+'</span>'+(x.orders?'<span><small>Orders</small>'+short(x.sellV+x.escrow)+'</span>':'')+'<span><small>Total</small><b>'+short(x.total)+'</b></span></div><div class="prog"><i style="width:'+(x.total/max*100)+'%"></i></div><span class="dim" style="font-size:12.5px">'+(x.slots?'Slots: '+x.slots.m[0]+'/'+x.slots.m[1]+' build · '+x.slots.s[0]+'/'+x.slots.s[1]+' science · '+x.slots.r[0]+'/'+x.slots.r[1]+' reactions · '+x.slots.p[0]+'/'+x.slots.p[1]+' planets<br>':'')+x.jobs+' job'+(x.jobs===1?'':'s')+' · '+(x.ordersOk?x.orders+' order'+(x.orders===1?'':'s'):'orders need new permission')+' · '+x.bps+' blueprint'+(x.bps===1?'':'s')+(x.t?' · synced '+new Date(x.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'')+'</span>':'<span class="dim" style="font-size:13px">Syncing…</span>')+
-    '</div><div class="x">'+(c.id===PI.active?'':'<button data-use="'+c.id+'" title="Use this pilot\'s skills, standings and blueprints in the calculator">Make builder</button>')+'<button class="ghost" data-rm="'+c.id+'">Remove</button></div></div>').join(''):'<p class="dim">No pilots yet. Log in above.</p>';
+    '<span class="dim" style="display:block;font-size:12px;margin-top:4px">'+(PI.data.get(c.id)?.t?'Synced '+ago(PI.data.get(c.id).t):'Not synced yet')+'</span>'+'</div><div class="x"><label class="pst" title="Colour for this pilot\'s tags"><input type="color" data-pcol="'+c.id+'" value="'+(pstyle(c.id).color||PCOL[PI.chars.indexOf(c)%PCOL.length])+'"></label><input class="pnick" data-pnick="'+c.id+'" placeholder="Nickname" value="'+esc(pstyle(c.id).nick||'')+'" title="Short name shown on tags">'+(c.id===PI.active?'':'<button data-use="'+c.id+'" title="Use this pilot\'s skills, standings and blueprints in the calculator">Make builder</button>')+'<button class="ghost" data-rm="'+c.id+'">Remove</button></div></div>').join(''):'<p class="dim">No pilots yet. Log in above.</p>';
   for(const im of $('chars').querySelectorAll('img[data-pid]'))portrait(+im.dataset.pid,im);
   const idle={m:0,s:0,r:0};for(const {x} of list)if(x?.slots){idle.m+=x.slots.m[1]-x.slots.m[0];idle.s+=x.slots.s[1]-x.slots.s[0];idle.r+=x.slots.r[1]-x.slots.r[0]}
   $('slotSum').textContent=list.some(({x})=>x?.slots)?'Idle slots: '+idle.m+' manufacturing · '+idle.s+' science · '+idle.r+' reactions':'';
@@ -1952,6 +1978,8 @@ function bindPilot(){
   $('bps').tHead.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sortBy(e.target.closest('th[data-s]'))}});
   $('usePilot').addEventListener('change',()=>{applyPilot();if(cur)applyOwnedBP(S.products.get(cur.pid));render()});
   $('useAssets').addEventListener('change',render);
+  $('chars').addEventListener('change',e=>{const c=e.target.dataset.pcol,n=e.target.dataset.pnick;if(!c&&!n)return;const st=S.settings.pilotStyle=S.settings.pilotStyle||{},id=c||n;st[id]=st[id]||{};
+    if(c)st[id].color=e.target.value;if(n)st[id].nick=e.target.value.trim().slice(0,20);saveSettings();status('Pilot tag updated')});
   $('chars').addEventListener('click',async e=>{
     const u=e.target.closest('[data-use]'),r=e.target.closest('[data-rm]');
     if(u){PI.active=+u.dataset.use;await saveChars();await combinePilots()}
@@ -2088,22 +2116,24 @@ function renderAssets(){
 }
 
 /* ---------- alerts ---------- */
-const AL={on:{jobs:true,orders:true,pi:true,stock:true,corp:true,loss:true,watch:true,tray:false},seen:new Set()};
+const AL={on:{jobs:true,orders:true,pi:true,stock:true,corp:true,loss:true,watch:true,mail:true,skills:true,wallet:true,tray:false},seen:new Set()};
+const alCfg=()=>Object.assign({piHrs:6,skHrs:24,ordDays:2,wallet:0,sound:'chime'},S.settings.alertCfg||{});
 function loadAlerts(){
   Object.assign(AL.on,S.settings.alerts||{});AL.seen=new Set(S.settings.alertSeen||[]);AL.prime=!S.settings.alertSeen;
   for(const el of document.querySelectorAll('#alertOpts [data-al]'))el.checked=!!AL.on[el.dataset.al];
+  {const c=alCfg();$('cfgPi').value=String(c.piHrs);$('cfgSk').value=String(c.skHrs);$('cfgOrd').value=String(c.ordDays);$('cfgWal').value=c.wallet||'';$('cfgSnd').value=c.sound}
   D.setTray?.(AL.on.tray);
 }
 function saveAlerts(){S.settings.alerts=AL.on;S.settings.alertSeen=[...AL.seen].slice(-800);saveSettings()}
 function alertOnce(key,title,body,kind){if(AL.seen.has(key))return;if(AL.prime){AL.seen.add(key);return}AL.seen.add(key);log('info','Alert: '+title+' · '+body);
-  if(!kind||AL.on[kind])D.notify?.(title,body);
+  if(!kind||AL.on[kind]){D.notify?.(title,body);playSound()}
   for(const d of dests())if(kind&&d[kind])pushTo(d,title,body,kind).catch(e=>log('warn','Could not send to '+(d.name||d.type),e));
   saveAlerts()}
 const wants=kind=>AL.on[kind]||dests().some(d=>d[kind]);
 
 /* ---------- Discord, ntfy and Pushover ---------- */
-const DCOL={watch:0x80b4e8,jobs:0x3fc1c9,orders:0xff6b57,pi:0xf0c35a,stock:0xf0c35a,corp:0xff6b57,loss:0xff6b57,summary:0x53d2a5,test:0x8a9bab};
-const NTAG={watch:['eyes'],jobs:['factory'],orders:['chart_with_downwards_trend'],pi:['earth_americas'],stock:['package'],corp:['warning','fuelpump'],loss:['boom'],summary:['bar_chart'],test:['white_check_mark']};
+const DCOL={mail:0x80b4e8,skills:0x53d2a5,wallet:0xf0c35a,watch:0x80b4e8,jobs:0x3fc1c9,orders:0xff6b57,pi:0xf0c35a,stock:0xf0c35a,corp:0xff6b57,loss:0xff6b57,summary:0x53d2a5,test:0x8a9bab};
+const NTAG={mail:['email'],skills:['books'],wallet:['moneybag'],watch:['eyes'],jobs:['factory'],orders:['chart_with_downwards_trend'],pi:['earth_americas'],stock:['package'],corp:['warning','fuelpump'],loss:['boom'],summary:['bar_chart'],test:['white_check_mark']};
 const dests=()=>S.settings.dests||(S.settings.dests=[]);
 let pushQ=Promise.resolve();
 function pushTo(d,title,body,kind){
@@ -2257,8 +2287,8 @@ const wPrice=w=>{const p=S.prices.get(w.id)?.[w.hub];return p?p[w.side]:null};
 const wHit=(w,v)=>v!=null&&(w.op==='below'?v<w.price:v>w.price);
 function renderWatch(){
   if(!$('wTab'))return;const list=watches(),hub=k=>HUBS.find(h=>h.k===k)?.n||k;
-  $('wTab').innerHTML=list.length?'<thead><tr><th>Item</th><th>Hub</th><th>Watching</th><th class="num">Now</th><th class="num">Your price</th><th>Status</th><th></th></tr></thead><tbody>'+list.map((w,i)=>{const v=wPrice(w),hit=wHit(w,v);
-    return '<tr><td>'+esc(S.names[w.id]||w.id)+'</td><td>'+esc(hub(w.hub))+'</td><td>'+(w.side==='sell'?'lowest sell':'highest buy')+' '+(w.op==='below'?'below':'above')+'</td><td class="num">'+(v==null?'—':fmt2(v))+'</td><td class="num">'+fmt2(w.price)+'</td><td class="'+(hit?'pos':'dim')+'">'+(v==null?'checking…':hit?'✓ triggered':'waiting')+'</td><td><button class="ghost" data-wrm="'+i+'" style="padding:4px 10px;font-size:13px">Remove</button></td></tr>'}).join('')+'</tbody>':'<tbody><tr><td class="dim">Nothing on your watchlist yet.</td></tr></tbody>';
+  $('wTab').innerHTML=list.length?'<thead><tr><th>Item</th><th>Hub</th><th>Watching</th><th class="num">Now</th><th class="num">vs yesterday</th><th class="num">Your price</th><th>Status</th><th></th></tr></thead><tbody>'+list.map((w,i)=>{const v=wPrice(w),hit=wHit(w,v);
+    return '<tr><td>'+esc(S.names[w.id]||w.id)+'</td><td>'+esc(hub(w.hub))+'</td><td>'+(w.side==='sell'?'lowest sell':'highest buy')+' '+(w.op==='below'?'below':'above')+'</td><td class="num">'+(v==null?'—':fmt2(v))+'</td><td class="num">'+chgHtml(priceChange(w.id,w.hub,w.side))+'</td><td class="num">'+fmt2(w.price)+'</td><td class="'+(hit?'pos':'dim')+'">'+(v==null?'checking…':hit?'✓ triggered':'waiting')+'</td><td><button class="ghost" data-wrm="'+i+'" style="padding:4px 10px;font-size:13px">Remove</button></td></tr>'}).join('')+'</tbody>':'<tbody><tr><td class="dim">Nothing on your watchlist yet.</td></tr></tbody>';
 }
 async function checkWatch(force){
   const list=watches();if(!list.length)return;const now=Date.now();if(!force&&now-wLast<5*60e3)return;wLast=now;
@@ -2345,6 +2375,107 @@ function bindMail(){
     b.disabled=false;b.textContent='Load older mail';renderMailList()};
 }
 
+
+/* ---------- new-mail alerts ---------- */
+let mailAlertAt=0,mailAlertBusy=false;
+async function checkMailAlerts(){
+  if(mailAlertBusy||Date.now()-mailAlertAt<10*60e3)return;mailAlertAt=Date.now();mailAlertBusy=true;
+  try{for(const c of PI.chars.filter(c=>hasScope(c,MAILSC))){try{await mailFetch(c,false)}catch(e){continue}
+      for(const m of MAIL.box.get(c.id)?.list||[]){if(m.is_read||m.from===c.id||Date.now()-Date.parse(m.timestamp)>2*864e5)continue;
+        alertOnce('mail:'+c.id+':'+m.mail_id,'New mail for '+c.name,'From '+mName(m.from)+': '+(m.subject||'(no subject)'),'mail')}}}
+  finally{mailAlertBusy=false}
+  if($('mailView')&&$('mailView').style.display!=='none')renderMailList();
+}
+
+/* ---------- alert sounds (made in the app, no sound files) ---------- */
+let actx=null;
+function playSound(kind){
+  const k=kind||alCfg().sound;if(!k||k==='off')return;
+  try{actx=actx||new AudioContext();const t0=actx.currentTime,notes={chime:[[880,0,.18],[1318,.14,.35]],ping:[[1568,0,.25]],alarm:[[740,0,.15],[740,.22,.15],[740,.44,.15],[988,.66,.3]]}[k]||[];
+    for(const [f,at,len] of notes){const o=actx.createOscillator(),g=actx.createGain();o.type=k==='alarm'?'square':'sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0,t0+at);g.gain.linearRampToValueAtTime(k==='alarm'?.08:.18,t0+at+.01);g.gain.exponentialRampToValueAtTime(.001,t0+at+len);o.connect(g).connect(actx.destination);o.start(t0+at);o.stop(t0+at+len+.05)}}catch(e){}
+}
+
+/* ---------- tray tooltip: next job, idle slots, unread mail ---------- */
+function updateTrayTip(){
+  if(!window.desk?.trayTip)return;const now=Date.now(),parts=[];
+  const next=(PI.jobs||[]).map(j=>({j,e:new Date(j.end_date).getTime()})).filter(x=>x.e>now).sort((a,b)=>a.e-b.e)[0];
+  const ready=(PI.jobs||[]).filter(j=>new Date(j.end_date)<=now).length;
+  if(ready)parts.push(ready+' job'+(ready>1?'s':'')+' ready');
+  if(next)parts.push('Next: '+(S.names[next.j.product_type_id]||'job')+' in '+until(next.e));
+  const unread=PI.chars.reduce((a,c)=>a+(MAIL.box.get(c.id)?.unread||0),0);if(unread)parts.push(unread+' unread mail');
+  window.desk.trayTip('EVE Industry Desk'+(parts.length?'\n'+parts.join('\n'):''));
+}
+
+/* ---------- price snapshots for "change since yesterday" (favourites and watchlist only) ---------- */
+let PSNAP=null;
+async function snapPrices(ids){
+  if(!PSNAP)PSNAP=await readJ('price-snapshots.json',{});
+  const want=new Set([...(S.settings.favs||[]),...(S.settings.watch||[]).map(w=>w.id)]),day=new Date().toISOString().slice(0,10);let ch=false;
+  for(const id of ids){if(!want.has(id))continue;const p=S.prices.get(id);if(!p)continue;const e=PSNAP[id]=PSNAP[id]||{};
+    if(!e[day]){e[day]={};for(const h of HUBS)e[day][h.k]=[p[h.k]?.sell??null,p[h.k]?.buy??null];ch=true}
+    const days=Object.keys(e).sort();while(days.length>8)delete e[days.shift()]}
+  if(ch)writeJ('price-snapshots.json',PSNAP);
+}
+function priceChange(id,hub,side){ // % change of today's price vs the last snapshot before today
+  const e=PSNAP?.[id],p=S.prices.get(id)?.[hub]?.[side];if(!e||p==null)return null;const today=new Date().toISOString().slice(0,10);
+  const prev=Object.keys(e).filter(d=>d<today).sort().pop();if(!prev)return null;const o=e[prev][hub]?.[side==='sell'?0:1];if(!o)return null;return (p-o)/o*100;
+}
+const chgHtml=c=>c==null?'<span class="dim">—</span>':'<span class="'+(c>0.05?'pos':c<-0.05?'neg':'dim')+'">'+(c>0?'▲ +':c<0?'▼ ':'')+c.toFixed(1)+'%</span>';
+
+/* ---------- favourite items (Hub prices) ---------- */
+const favs=()=>S.settings.favs||(S.settings.favs=[]);
+async function renderFavs(){
+  const box=$('favBox');if(!box)return;const list=favs();
+  $('favStar').hidden=!HUBLAST;if(HUBLAST){const on=list.includes(HUBLAST);$('favStar').textContent=on?'★ Favourite':'☆ Add to favourites';$('favStar').classList.toggle('on',on)}
+  if(!list.length){box.innerHTML='<p class="dim" style="margin:0">Star an item below to keep it here with today\'s prices.</p>';return}
+  try{await prices(list)}catch(e){}
+  box.innerHTML='<div class="scroll"><table><thead><tr><th>Item</th><th class="num">Jita sell</th><th class="num">vs yesterday</th><th class="num">Jita buy</th><th class="num">Cheapest hub</th><th></th></tr></thead><tbody>'+
+    list.map(id=>{const p=S.prices.get(id)||{},best=HUBS.filter(h=>p[h.k]?.sell!=null).sort((a,b)=>p[a.k].sell-p[b.k].sell)[0];
+      return '<tr data-fav="'+id+'" style="cursor:pointer"><td>'+esc(S.names[id]||id)+'</td><td class="num">'+(p.jita?.sell!=null?fmt2(p.jita.sell):'—')+'</td><td class="num">'+chgHtml(priceChange(id,'jita','sell'))+'</td><td class="num">'+(p.jita?.buy!=null?fmt2(p.jita.buy):'—')+'</td><td class="num">'+(best?esc(best.n.split(' ')[0])+' '+fmt2(p[best.k].sell):'—')+'</td><td><button class="ghost" data-unfav="'+id+'" style="padding:3px 10px;font-size:12px">Remove</button></td></tr>'}).join('')+'</tbody></table></div>';
+}
+
+/* ---------- quick search (Ctrl+K) and page shortcuts (Ctrl+1..9) ---------- */
+const SHORTCUTS=['tabHome','tabTimeline','tabBuild','tabScan','tabHubs','tabOrders','tabIncome','tabAcct','tabSettings'];
+let QS={i:0,rows:[]};
+function qsOpen(){$('qs').hidden=false;$('qsIn').value='';qsRun();setTimeout(()=>$('qsIn').focus(),0)}
+function qsClose(){$('qs').hidden=true}
+function qsRun(){
+  const q=$('qsIn').value.trim().toLowerCase(),rows=[];
+  for(const b of document.querySelectorAll('#rail .grp button'))if(!q||b.title.toLowerCase().includes(q))rows.push({k:'page',id:b.id,n:b.title});
+  if(q.length>=2){for(const c of PI.chars)if(c.name.toLowerCase().includes(q))rows.push({k:'pilot',id:c.id,n:c.name});
+    let n=0;const starts=[],has=[];for(const id in S.names){const nm=S.names[id];if(!nm||!S.pub?.[id])continue;const l=nm.toLowerCase();if(l.startsWith(q))starts.push(+id);else if(l.includes(q))has.push(+id);if(starts.length>40)break}
+    for(const id of [...starts.sort((a,b)=>S.names[a].length-S.names[b].length),...has].slice(0,12))rows.push({k:'item',id,n:S.names[id],build:S.products?.has(id)})}
+  QS={i:0,rows:rows.slice(0,20)};qsDraw();
+}
+function qsDraw(){
+  $('qsList').innerHTML=QS.rows.length?QS.rows.map((r,i)=>'<div class="qsr'+(i===QS.i?' on':'')+'" data-qi="'+i+'"><span class="qk">'+(r.k==='page'?'Page':r.k==='pilot'?'Pilot':'Item')+'</span><span class="qn">'+esc(r.n)+'</span>'+(r.k==='item'?'<span class="qa"><button class="ghost" data-qa="prices">Prices</button>'+(r.build?'<button class="ghost" data-qa="build">Build</button>':'')+'</span>':'')+'</div>').join(''):'<p class="dim" style="padding:10px 14px;margin:0">Nothing found.</p>';
+  const on=$('qsList').querySelector('.on');if(on)on.scrollIntoView({block:'nearest'});
+}
+function qsGo(r,act){
+  if(!r)return;qsClose();
+  if(r.k==='page')$(r.id).click();
+  else if(r.k==='pilot'){$('tabAcct').click()}
+  else if(act==='build'||(!act&&false)){$('tabBuild').click();selectProduct(r.id)}
+  else{$('tabHubs').click();showHub(r.id)}
+}
+function bindQuick(){
+  $('qsIn').oninput=qsRun;
+  $('qsIn').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();QS.i=Math.min(QS.rows.length-1,QS.i+1);qsDraw()}else if(e.key==='ArrowUp'){e.preventDefault();QS.i=Math.max(0,QS.i-1);qsDraw()}
+    else if(e.key==='Enter'){e.preventDefault();const r=QS.rows[QS.i];qsGo(r,e.shiftKey&&r?.build?'build':null)}else if(e.key==='Escape')qsClose()};
+  $('qsList').addEventListener('click',e=>{const row=e.target.closest('[data-qi]');if(!row)return;const a=e.target.closest('[data-qa]');qsGo(QS.rows[+row.dataset.qi],a?.dataset.qa||null)});
+  $('qs').addEventListener('mousedown',e=>{if(e.target.id==='qs')qsClose()});
+  $('qsBtn').onclick=qsOpen;
+  window.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();$('qs').hidden?qsOpen():qsClose();return}
+    if(e.key==='Escape'&&!$('qs').hidden){qsClose();return}
+    if(e.ctrlKey&&!e.altKey&&!e.shiftKey&&/^[1-9]$/.test(e.key)){const id=SHORTCUTS[+e.key-1];if(id&&$(id)){e.preventDefault();$(id).click()}}});
+}
+
+/* ---------- pilot colours and nicknames ---------- */
+const pstyle=id=>(S.settings.pilotStyle||{})[id]||{};
+const nickOf=name=>{const c=PI.chars.find(c=>c.name===name);return c&&pstyle(c.id).nick||name};
+
 /* ---------- sync now (everything, keeps the automatic timer) ---------- */
 let lastAuto=Date.now(),syncAllBusy=false;
 function showNextSync(){const m=+(S.settings?.syncMin??30),el=$('nextSync');if(!el)return;
@@ -2382,9 +2513,9 @@ function skillQueue(d){
 
 /* ---------- timeline ---------- */
 const PCOL=['#5fb7d4','#e3b452','#4fd4a3','#e3774a','#b48cff','#ff6fa8','#80b4e8','#c4d65a'];
-function pilotColor(name){const i=PI.chars.findIndex(c=>c.name===name);if(i>=0)return PCOL[i%PCOL.length];let h=0;for(const ch of String(name))h=(h*31+ch.charCodeAt(0))>>>0;return PCOL[h%PCOL.length]}
-function whoChip(name){if(!name)return '<span></span>';const ini=String(name).split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
-  return '<span class="who" style="--pc:'+pilotColor(name)+'" title="'+esc(name)+'"><i>'+esc(ini)+'</i>'+esc(name)+'</span>'}
+function pilotColor(name){const i=PI.chars.findIndex(c=>c.name===name);if(i>=0)return pstyle(PI.chars[i].id).color||PCOL[i%PCOL.length];let h=0;for(const ch of String(name))h=(h*31+ch.charCodeAt(0))>>>0;return PCOL[h%PCOL.length]}
+function whoChip(name){if(!name)return '<span></span>';const shown=nickOf(name),ini=String(shown).split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  return '<span class="who" style="--pc:'+pilotColor(name)+'" title="'+esc(name)+'"><i>'+esc(ini)+'</i>'+esc(shown)+'</span>'}
 const TL_TAB={jobs:'tabAcct',pi:'tabPI',skill:'tabSkills',moon:'tabCorp',order:'tabOrders',contract:'tabAcct',fuel:'tabCorp'};
 const TL_NAME={jobs:'Job',pi:'Planet',skill:'Skill',moon:'Moon',order:'Order',contract:'Contract',fuel:'Fuel'};
 function renderTimeline(){
@@ -2626,6 +2757,17 @@ function bindExtras(){
     const r=e.target.closest('[data-ierow]');if(r){$('ieQ').value=refName(r.dataset.ierow);IE_SHOW=200;renderIncome()}});
   // backup
   $('bkSave').onclick=bkSave;$('bkOpen').onclick=bkOpen;
+  // alert thresholds and sound
+  {const c=alCfg();$('cfgPi').value=String(c.piHrs);$('cfgSk').value=String(c.skHrs);$('cfgOrd').value=String(c.ordDays);$('cfgWal').value=c.wallet||'';$('cfgSnd').value=c.sound}
+  for(const id of ['cfgPi','cfgSk','cfgOrd','cfgWal','cfgSnd'])$(id).onchange=()=>{S.settings.alertCfg={piHrs:+$('cfgPi').value,skHrs:+$('cfgSk').value,ordDays:+$('cfgOrd').value,wallet:Math.max(0,+$('cfgWal').value||0),sound:$('cfgSnd').value};saveSettings();status('Alert settings saved')};
+  $('sndTest').onclick=()=>playSound($('cfgSnd').value==='off'?'chime':$('cfgSnd').value);
+  // favourites
+  $('favStar').onclick=()=>{if(!HUBLAST)return;const l=favs(),i=l.indexOf(HUBLAST);if(i>=0)l.splice(i,1);else l.push(HUBLAST);saveSettings();snapPrices([HUBLAST]);renderFavs()};
+  $('favBox').addEventListener('click',e=>{const u=e.target.closest('[data-unfav]');if(u){const l=favs();l.splice(l.indexOf(+u.dataset.unfav),1);saveSettings();renderFavs();return}
+    const r=e.target.closest('[data-fav]');if(r)showHub(+r.dataset.fav)});
+  // tray tooltip
+  setInterval(updateTrayTip,60e3);setTimeout(updateTrayTip,5000);
+  bindQuick();
   // tools sub-tabs
   $('toolTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b){showTool(b.dataset.tool);S.settings.toolTab=b.dataset.tool;saveSettings()}});
   showTool('price');
@@ -2756,7 +2898,7 @@ function renderDests(){
     return '<div class="dest"><div class="dh"><span class="tb '+d.type+'">'+L[d.type]+'</span><input data-di="'+i+'" data-f="name" value="'+esc(d.name||'')+'" placeholder="Name" style="width:200px;padding:5px 8px">'+
       '<div class="x">'+(d.type==='ntfy'?'<button class="ghost" data-rnd="'+i+'">Random topic</button>':'')+'<button class="ghost" data-dtest="'+i+'">Test</button><button class="ghost" data-dsum="'+i+'">Send summary</button><button class="ghost" data-drm="'+i+'">Remove</button></div></div>'+
       '<div class="df">'+fields+'</div><p class="dim" style="font-size:12px;margin:6px 0 0">'+esc(help)+'</p>'+
-      '<div class="dk">'+[['jobs','Job finished'],['orders','Order undercut or outbid'],['pi','PI extractor stopped'],['stock','Stock below target'],['corp','Corp fuel, reinforcement, moon chunks'],['loss','Ship lost'],['watch','Price watchlist'],['summary','Daily summary']].map(([k,l])=>'<label><input type="checkbox" data-di="'+i+'" data-c="'+k+'"'+(d[k]?' checked':'')+'> '+l+'</label>').join('')+'</div></div>'}).join('');
+      '<div class="dk">'+[['jobs','Job finished'],['orders','Order undercut or outbid'],['pi','PI extractor stopped'],['stock','Stock below target'],['corp','Corp fuel, reinforcement, moon chunks'],['loss','Ship lost'],['watch','Price watchlist'],['mail','New mail'],['skills','Skill queue low'],['wallet','Low wallet'],['summary','Daily summary']].map(([k,l])=>'<label><input type="checkbox" data-di="'+i+'" data-c="'+k+'"'+(d[k]?' checked':'')+'> '+l+'</label>').join('')+'</div></div>'}).join('');
   $('dailyOn').checked=!!S.settings.dailyOn;$('dailyAt').value=S.settings.dailyAt||'19:00';
 }
 function renderNWHist(){
@@ -2791,6 +2933,21 @@ function checkAlerts(){
     let v=S.avg?.get(k.v.ship)||0;for(const [t,a,b] of k.v.items)v+=(S.avg?.get(t)||0)*(a+b);
     alertOnce('loss:'+id,'Ship lost: '+(S.names[k.v.ship]||'ship'),ownerName(k.v.c)+' · '+(S.sysById?.get(k.sys)?.n||'')+' · about '+short(v)+' ISK · '+k.att+' attacker'+(k.att===1?'':'s')+'\nhttps://zkillboard.com/kill/'+id+'/','loss')}}
   if(wants('watch'))checkWatch();
+  const cfg=alCfg(),h=36e5;
+  // PI: warn before an extractor stops
+  if(wants('pi')&&cfg.piHrs>0)for(const [id,d] of PI.data)for(const c of d.colonies||[])for(const p of c.pins||[]){if(!p.extractor_details||!p.expiry_time)continue;const end=new Date(p.expiry_time).getTime();
+    if(end>now&&end-now<cfg.piHrs*h)alertOnce('pisoon:'+p.pin_id+':'+p.expiry_time,'Extractor stops in '+until(end)+' on '+(S.locs?.[c.planet_id]?.n||'a planet'),(S.names[p.extractor_details.product_type_id]||'Extraction')+' · '+ownerName(id)+' · reset it before '+new Date(end).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),'pi')}
+  // skill queues running low or empty
+  if(wants('skills'))for(const c of PI.chars){const d=PI.data.get(c.id);if(!d||!d.queueOk)continue;const q=(skillQueue(d)||[]).filter(x=>x.end&&x.end>now),last=q.length?q[q.length-1].end:null;
+    if(!q.length)alertOnce('skq0:'+c.id+':'+dayKey,'Skill queue empty: '+c.name,'Nothing is training on '+c.name,'skills');
+    else if(last-now<cfg.skHrs*h)alertOnce('skq:'+c.id+':'+dayKey,'Skill queue running low: '+c.name,'Queue runs out in '+until(last)+' · last: '+(S.names[q[q.length-1].skill_id]||'skill')+' '+ROMAN[q[q.length-1].finished_level],'skills')}
+  // market orders about to expire
+  if(wants('orders')&&cfg.ordDays>0)for(const o of PI.orders||[]){const exp=new Date(o.issued).getTime()+o.duration*day;
+    if(exp>now&&exp-now<cfg.ordDays*day)alertOnce('oexp:'+o.order_id,(o.is_buy_order?'Buy':'Sell')+' order expiring: '+(S.names[o.type_id]||'order'),'Expires in '+until(exp)+' · '+fmt(o.volume_remain)+' left · '+locLabel(o.location_id)+' · '+ownerName(o.owner),'orders')}
+  // low wallet
+  if(wants('wallet')&&cfg.wallet>0)for(const c of PI.chars){const w=PI.summary?.get(c.id)?.wallet;if(w!=null&&w<cfg.wallet)alertOnce('wal:'+c.id+':'+dayKey,'Low wallet: '+c.name,short(w)+' ISK, below your '+short(cfg.wallet)+' limit','wallet')}
+  // new EVE mail (checked every 10 minutes)
+  if(wants('mail'))checkMailAlerts();
   if(wants('orders')&&PI.orders?.length&&!oChecking&&PI.orders.some(o=>bookDue(o.region_id+':'+o.type_id,now)))checkOrderPrices(false);
 }
 function alertOrders(){
@@ -3687,14 +3844,14 @@ function bind(){
   $('copyList').onclick=async()=>{const r=calc();if(!r)return;const hv=pilotOn()&&$('useAssets').checked;const txt=r.mats.filter(m=>!hv||m.buy>0).map(m=>(S.names[m.id]||m.id)+' '+(hv?m.buy:m.qty)).join('\n');
     try{await D.copy(txt);status('Multibuy list copied: paste it into the in-game Multibuy window')}catch{status('Copy was blocked')}};
   const views={tabHome:'homeView',tabMail:'mailView',tabIncome:'incomeView',tabTimeline:'timelineView',tabSettings:'settingsView',tabNotify:'notifyView',tabBuild:'build',tabHubs:'hubsView',tabAcct:'acctView',tabLogs:'logsView',tabAssets:'assetsView',tabOrders:'ordersView',tabPI:'piView',tabSkills:'skillsView',tabScan:'scanView',tabPlan:'planView',tabTrade:'tradeView',tabTools:'toolsView',tabMining:'miningView',tabArb:'arbView',tabLP:'lpView',tabFits:'fitsView',tabCorp:'corpView',tabLoss:'lossView'};
-  const tab=t=>{for(const [b,m] of Object.entries(views)){$(b).setAttribute('aria-selected',b===t);$(m).style.display=b===t?'':'none'}$('app').classList.toggle('nobuild',t!=='tabBuild');window.scrollTo(0,0);if(t==='tabHome')renderHome();if(t==='tabMail')openMail();if(t==='tabTimeline')renderTimeline();if(t==='tabHubs')renderWatch();if(t==='tabSettings')renderSettings();if(t==='tabLogs'){logAll=false;renderLogs()}if(t==='tabAssets')renderAssets();if(t==='tabOrders')renderOrders();if(t==='tabScan')scanSetup();if(t==='tabPlan')renderPlan();if(t==='tabTrade')renderTrade();if(t==='tabIncome'){IE_SHOW=200;renderIncome()}if(t==='tabPI')renderPI();if(t==='tabSkills')renderSkills();if(t==='tabMining')renderMining();if(t==='tabTools'){showTool(S.settings.toolTab||'price');mcRun();plSetup();rcSetup()}if(t==='tabArb')arbSetup();if(t==='tabLP')renderLP();if(t==='tabFits')renderFits();if(t==='tabCorp')renderCorp();if(t==='tabLoss')renderLosses()};
+  const tab=t=>{for(const [b,m] of Object.entries(views)){$(b).setAttribute('aria-selected',b===t);$(m).style.display=b===t?'':'none'}$('app').classList.toggle('nobuild',t!=='tabBuild');window.scrollTo(0,0);if(t==='tabHome')renderHome();if(t==='tabHubs')renderFavs();if(t==='tabMail')openMail();if(t==='tabTimeline')renderTimeline();if(t==='tabHubs')renderWatch();if(t==='tabSettings')renderSettings();if(t==='tabLogs'){logAll=false;renderLogs()}if(t==='tabAssets')renderAssets();if(t==='tabOrders')renderOrders();if(t==='tabScan')scanSetup();if(t==='tabPlan')renderPlan();if(t==='tabTrade')renderTrade();if(t==='tabIncome'){IE_SHOW=200;renderIncome()}if(t==='tabPI')renderPI();if(t==='tabSkills')renderSkills();if(t==='tabMining')renderMining();if(t==='tabTools'){showTool(S.settings.toolTab||'price');mcRun();plSetup();rcSetup()}if(t==='tabArb')arbSetup();if(t==='tabLP')renderLP();if(t==='tabFits')renderFits();if(t==='tabCorp')renderCorp();if(t==='tabLoss')renderLosses()};
   bindTools();
   $('themeSel').innerHTML=THEMES.map(([k,n])=>'<option value="'+k+'">'+esc(n)+'</option>').join('');$('themeSel').value=document.documentElement.dataset.theme||'photon';
   $('themeSel').onchange=()=>{applyTheme($('themeSel').value);S.settings.theme=$('themeSel').value;saveSettings();status('Theme: '+$('themeSel').selectedOptions[0].text)};
   $('railMini').onclick=()=>{const m=!$('shell').classList.contains('mini');$('shell').classList.toggle('mini',m);S.settings.railMini=m;saveSettings();if(settingsOn())renderSettings()};
   $('alertOpts').addEventListener('change',e=>{const k=e.target.dataset.al;if(!k)return;AL.on[k]=e.target.checked;if(k==='tray')D.setTray?.(AL.on.tray);saveAlerts()});
   $('notifyView').addEventListener('click',e=>{
-    const a=e.target.closest('[data-adddest]');if(a){const t=a.dataset.adddest;dests().push({type:t,name:t==='discord'?'Discord':'My phone',jobs:true,orders:true,pi:true,stock:true,corp:true,loss:true,watch:true,summary:t==='discord',server:t==='ntfy'?'https://ntfy.sh':undefined,topic:t==='ntfy'?'eid-'+b64url(crypto.getRandomValues(new Uint8Array(9))).toLowerCase().replace(/[^a-z0-9]/g,''):undefined});saveSettings();renderDests();return}
+    const a=e.target.closest('[data-adddest]');if(a){const t=a.dataset.adddest;dests().push({type:t,name:t==='discord'?'Discord':'My phone',jobs:true,orders:true,pi:true,stock:true,corp:true,loss:true,watch:true,mail:true,skills:true,wallet:true,summary:t==='discord',server:t==='ntfy'?'https://ntfy.sh':undefined,topic:t==='ntfy'?'eid-'+b64url(crypto.getRandomValues(new Uint8Array(9))).toLowerCase().replace(/[^a-z0-9]/g,''):undefined});saveSettings();renderDests();return}
     const rm=e.target.closest('[data-drm]');if(rm){dests().splice(+rm.dataset.drm,1);saveSettings();renderDests();return}
     const rn=e.target.closest('[data-rnd]');if(rn){dests()[+rn.dataset.rnd].topic='eid-'+b64url(crypto.getRandomValues(new Uint8Array(9))).toLowerCase().replace(/[^a-z0-9]/g,'');saveSettings();renderDests();return}
     const ts=e.target.closest('[data-dtest]');if(ts){const d=dests()[+ts.dataset.dtest];pushTo(d,'Test from EVE Industry Desk','If you can read this, '+(d.name||d.type)+' is set up. You will get alerts here for the ticked events.','test').then(()=>status('Test sent to '+(d.name||d.type)),err=>{status('Test failed: '+err.message);log('warn','Test to '+(d.name||d.type)+' failed',err)});return}

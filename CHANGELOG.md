@@ -1,5 +1,19 @@
 # Patch notes
 
+## 1.4.0
+
+- New alerts: new mail, skill queue running low, low wallet
+- Warning a few hours before a PI extractor stops
+- Warning before market orders expire
+- Alert sounds (pick one or turn off)
+- Quick search with Ctrl+K
+- Ctrl+1 to Ctrl+9 jump between pages
+- Pick a colour and nickname for each pilot
+- Favourite items on Hub prices
+- Price change since yesterday on favourites and the watchlist
+- Pilots page shows when each pilot last synced
+- Tray icon shows the next job finishing and unread mail
+
 ## 1.3.0
 
 - New Mail page: read each pilot's EVE mail, or all pilots together
