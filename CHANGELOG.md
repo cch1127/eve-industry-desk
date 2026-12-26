@@ -1,5 +1,9 @@
 # Patch notes
 
+## 1.4.1
+
+- Code split into separate files (no changes to how the app works)
+
 ## 1.4.0
 
 - New alerts: new mail, skill queue running low, low wallet

@@ -1,0 +1,77 @@
+/* Theme colours (EVE Photon, Amarr, Caldari, Gallente, Minmatar...) and the in-game look. */
+/* ---------- layout: header + grouped sidebar ---------- */
+header{min-height:50px;padding:8px 18px;gap:12px;background:linear-gradient(90deg,var(--hdr),var(--bg) 65%);position:sticky;top:0;z-index:20;flex-wrap:nowrap}
+header .logo{width:26px;height:26px;color:var(--teal);flex:none;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--teal) 45%,transparent))}
+header h1{font-size:17px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+header h1 b{color:var(--teal);font-weight:700}
+#shell{display:grid;grid-template-columns:var(--railw) minmax(0,1fr);min-height:calc(100vh - 50px)}
+#shell.mini{--railw:58px}
+#rail{position:sticky;top:50px;height:calc(100vh - 50px);overflow:auto;scrollbar-width:thin;background:var(--rail);border-right:1px solid var(--line);padding:8px 8px 12px;display:flex;flex-direction:column;gap:2px}
+#rail .grp{display:flex;flex-direction:column;gap:1px;padding:4px 0 6px;border-bottom:1px solid var(--line2)}
+#rail .gl{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);padding:4px 10px 6px;opacity:.8}
+#rail .grp button{display:flex;align-items:center;gap:11px;width:100%;background:transparent;border:0;border-radius:var(--r);padding:6px 10px;font-weight:500;font-size:14px;color:var(--dim);text-align:left;position:relative;filter:none;box-shadow:none}
+#rail .grp button svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#rail .grp button em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rail .grp button:hover{color:var(--ink);background:var(--hover);box-shadow:none}
+#rail .grp button[aria-selected=true]{color:var(--ink);background:linear-gradient(90deg,var(--sel),transparent)}
+#rail .grp button[aria-selected=true]::before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:3px;background:var(--teal);box-shadow:0 0 10px var(--teal)}
+#rail .grp button[aria-selected=true] svg{color:var(--teal)}
+#rail .railfoot{margin-top:auto;padding:10px 4px 0}
+header .thl{display:none}#updPill{white-space:nowrap;font-size:13px;padding:6px 12px;flex:none}button.danger{background:color-mix(in srgb,var(--neg) 22%,var(--panel))!important;border:1px solid color-mix(in srgb,var(--neg) 60%,transparent)!important}button.danger:hover{background:color-mix(in srgb,var(--neg) 35%,var(--panel))!important;box-shadow:0 0 14px color-mix(in srgb,var(--neg) 25%,transparent)!important}#updPill.ready{background:color-mix(in srgb,var(--pos) 25%,var(--panel));border-color:var(--pos)}header .thsel{width:auto;font-size:13px;padding:6px 8px;flex:none}@media(max-width:1000px){header .thl{display:none}}
+#rail .themeRow{display:flex;gap:6px}
+#rail .themeRow select{font-size:13px;padding:6px 8px}
+#railMini{padding:0 8px;flex:none}#railMini svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+#shell.mini #rail .gl,#shell.mini #rail em,#shell.mini #rail label,#shell.mini #rail select{display:none}
+#shell.mini #rail .grp button{justify-content:center;padding:9px 0}
+#shell.mini #railMini svg{transform:rotate(180deg)}
+#shell.mini #rail .themeRow{justify-content:center}
+@media(max-width:900px){#shell{--railw:58px}#rail .gl,#rail em,#rail label,#rail select{display:none}#rail .grp button{justify-content:center;padding:9px 0}#railMini{display:none}}
+#app{min-height:auto}
+#app.nobuild{grid-template-columns:minmax(0,1fr)}#app.nobuild>aside{display:none}
+aside{background:color-mix(in srgb,var(--rail) 60%,var(--bg));border-right:1px solid var(--line)}
+main{padding:22px 28px 40px;gap:20px}
+.card{padding:18px 20px}
+.grid{gap:14px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+th,td{padding:9px 12px}
+/* ---------- EVE look (every theme except Classic) ---------- */
+html:not([data-theme=classic]) body{background:radial-gradient(1200px 600px at 30% -200px,color-mix(in srgb,var(--teal) 7%,transparent),transparent 70%) fixed,var(--bg)}
+html:not([data-theme=classic]) .card{border-radius:var(--r);background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 94%,var(--ink) 3%),var(--panel) 120px);position:relative;box-shadow:0 1px 0 rgba(0,0,0,.4),inset 0 1px 0 color-mix(in srgb,var(--ink) 5%,transparent)}
+html:not([data-theme=classic]) .card::before,html:not([data-theme=classic]) .card::after{content:"";position:absolute;width:12px;height:12px;pointer-events:none}
+html:not([data-theme=classic]) .card::before{left:-1px;top:-1px;border-left:2px solid var(--teal);border-top:2px solid var(--teal)}
+html:not([data-theme=classic]) .card::after{right:-1px;bottom:-1px;border-right:1px solid color-mix(in srgb,var(--teal) 55%,transparent);border-bottom:1px solid color-mix(in srgb,var(--teal) 55%,transparent)}
+html:not([data-theme=classic]) .card h2,html:not([data-theme=classic]) .card h3{text-transform:uppercase;letter-spacing:.09em;font-weight:600}
+html:not([data-theme=classic]) .card h2{font-size:17px!important}
+html:not([data-theme=classic]) label{text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+html:not([data-theme=classic]) .chk label,html:not([data-theme=classic]) .opts label.inl,html:not([data-theme=classic]) label.inl,html:not([data-theme=classic]) label:has(>input[type=checkbox]){text-transform:none;letter-spacing:0;font-size:14px}
+html:not([data-theme=classic]) input,html:not([data-theme=classic]) select{border-radius:var(--r);background:var(--field)}
+html:not([data-theme=classic]) input:focus,html:not([data-theme=classic]) select:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 1px var(--teal),0 0 12px color-mix(in srgb,var(--teal) 25%,transparent)}
+html:not([data-theme=classic]) button{border-radius:var(--r);background:color-mix(in srgb,var(--teal) 20%,var(--panel));border:1px solid color-mix(in srgb,var(--teal) 55%,transparent);letter-spacing:.03em;transition:background .15s,box-shadow .15s,border-color .15s}
+html:not([data-theme=classic]) button:hover{filter:none;background:color-mix(in srgb,var(--teal) 32%,var(--panel));box-shadow:0 0 14px color-mix(in srgb,var(--teal) 22%,transparent)}
+html:not([data-theme=classic]) button.ghost{background:transparent;border-color:var(--line)}
+html:not([data-theme=classic]) button.ghost:hover{border-color:color-mix(in srgb,var(--teal) 60%,transparent);background:var(--hover)}
+html:not([data-theme=classic]) button:disabled{opacity:.45;box-shadow:none}
+html:not([data-theme=classic]) .pill{border-radius:var(--r)}
+html:not([data-theme=classic]) .pill.on{background:var(--accbg);border-color:var(--teal);color:var(--ink)}
+html:not([data-theme=classic]) th{text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:600;background:var(--panel2)}
+html:not([data-theme=classic]) tbody tr:hover td{background:var(--hover)}
+html:not([data-theme=classic]) #rail .grp button{border:0;box-shadow:none}
+html:not([data-theme=classic]) #rail .grp button:not([aria-selected=true]){background:transparent}
+html:not([data-theme=classic]) #rail .grp button:not([aria-selected=true]):hover{background:var(--hover)}
+html:not([data-theme=classic]) .results{border-radius:var(--r);background:var(--panel2)}
+html:not([data-theme=classic]) .results button{background:transparent;border:0;border-bottom:1px solid var(--line2);box-shadow:none}
+html:not([data-theme=classic]) .results button:hover{background:var(--sel)}
+html:not([data-theme=classic]) #saved button,html:not([data-theme=classic]) #pilot{background:var(--panel2);border:1px solid var(--line);box-shadow:none}
+html:not([data-theme=classic]) #saved button:hover,html:not([data-theme=classic]) #pilot:hover{border-color:color-mix(in srgb,var(--teal) 60%,transparent)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line);border:2px solid var(--bg);border-radius:6px}::-webkit-scrollbar-track{background:transparent}
+.cd{font-variant-numeric:tabular-nums}.cddone{color:var(--pos)}
+    .who{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:3px 10px 3px 4px;border-radius:999px;background:color-mix(in srgb,var(--pc) 16%,transparent);border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);color:var(--ink);justify-self:start;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .who i{flex:none;width:18px;height:18px;border-radius:50%;background:var(--pc);color:#000;font:700 10px/18px Inter,sans-serif;text-align:center;font-style:normal}
+#qs{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
+#qs[hidden]{display:none}
+#qs .qbox{width:min(640px,92vw);background:var(--panel);border:1px solid var(--teal);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#qsIn{width:100%;font-size:17px;padding:14px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;border-radius:0;box-shadow:none!important}
+#qsList{max-height:55vh;overflow:auto}
+.qsr{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 14px;cursor:pointer;border-bottom:1px solid var(--line2)}
+.qsr.on,.qsr:hover{background:var(--sel)}.qsr .qk{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}.qsr .qa{display:flex;gap:6px}.qsr .qa button{padding:3px 10px;font-size:12px}
+#qs .qhint{padding:8px 14px;font-size:12px;color:var(--dim)}
+#favStar.on{border-color:var(--warn)!important;color:var(--warn)}

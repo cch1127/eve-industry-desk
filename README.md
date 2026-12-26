@@ -51,11 +51,23 @@ Needs Node.js LTS. `npm install`, then `npm start` to run, or `npm run build:ins
 
 | File | What it is |
 |---|---|
-| `index.html` | The interface and all calculations |
+| `index.html` | Page layout only |
+| `styles/` | `base.css` (colours, controls), `layout.css` (every page), `themes.css` |
+| `src/app.js` | Startup: wires the pages together |
+| `src/core/` | Shared pieces: settings, logging, file helpers, static data, backup |
+| `src/market/` | Prices, history, watchlist, favourites |
+| `src/build/` | Build calculator: costs, invention, build or buy |
+| `src/pilots/` | EVE login, syncing pilots and corporations |
+| `src/alerts/` | Notifications, Discord/ntfy/Pushover, daily summary, sounds |
+| `src/pages/` | One file per page (Home, Timeline, Orders, Mail...) |
+| `src/tools/` | The Tools page tabs |
+| `src/ui/` | Search boxes, quick search, icons |
 | `main.js` | Window, networking, EVE login window, static data download, notifications, tray |
 | `preload.js` | Safe bridge between the window and disk/network |
 | `package.json` | App name, version, build and installer settings |
 | `icon.ico`, `icon.png` | App icon |
+
+Scripts load in the order listed at the bottom of `index.html`.
 
 ## Where data lives
 
