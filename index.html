@@ -483,7 +483,7 @@
 
   <main id="toolsView" style="display:none">
     <div class="subtabs" id="toolTabs" role="tablist">
-      <button data-tool="price">Price list</button><button data-tool="cost">Market cost calculator</button><button data-tool="reproc">Reprocess or sell</button><button data-tool="research">Research and copying</button><button data-tool="appraisal">Cargo appraisal</button><button data-tool="buyback">Buyback quote</button><button data-tool="moon">Moon scan value</button>
+      <button data-tool="price">Price list</button><button data-tool="cost">Market cost calculator</button><button data-tool="reproc">Reprocess or sell</button><button data-tool="research">Research and copying</button><button data-tool="appraisal">Cargo appraisal</button><button data-tool="buyback">Buyback quote</button><button data-tool="moon">Moon scan value</button><button data-tool="hypernet">HyperNet</button>
     </div>
     <section class="card" data-tool="price" id="pl">
       <div class="bar2"><h2 style="font-size:24px;margin-right:auto">Price list</h2><select id="pzSaved" style="width:auto"></select><button class="ghost" id="pzSave">Save list</button><button class="ghost" id="pzDel">Delete</button></div>
@@ -609,6 +609,40 @@
         <button id="mvGo">Value moons</button>
       </div>
       <div id="mvOut"></div>
+    </section>
+
+    <section class="card" data-tool="hypernet" id="hnCard">
+      <h2 style="font-size:20px;margin-bottom:4px">HyperNet offer planner</h2>
+      <p class="dim" style="margin:0 0 10px;font-size:13px">Plan a HyperNet raffle: what to charge per node, how many HyperCores it needs, and what you make if every node sells. Compared with just selling at Jita.</p>
+      <div class="opts">
+        <div style="width:300px"><label for="hnItem">Item</label><div class="srch"><input id="hnItem" placeholder="e.g. Vargur" autocomplete="off"><div class="results" id="hnRes"></div></div></div>
+        <div class="n" style="width:80px"><label for="hnQty">Quantity</label><input id="hnQty" type="number" min="1" value="1"></div>
+        <div><label for="hnBasis">Item value</label><select id="hnBasis"><option value="sell">Jita sell price</option><option value="buy">Jita buy price</option></select></div>
+        <div class="n" style="width:150px"><label for="hnValue">Or type value (million)</label><input id="hnValue" type="number" min="0" step="1" placeholder="auto"></div>
+      </div>
+      <div class="opts" style="margin-top:10px">
+        <div class="n" style="width:100px"><label for="hnNodes">Nodes</label><input id="hnNodes" type="number" min="2" max="10000" value="8"></div>
+        <div class="n" style="width:100px"><label for="hnMarkup">Markup %</label><input id="hnMarkup" type="number" min="0" step="1" value="10"></div>
+        <div class="n" style="width:150px"><label for="hnNode">Or exact node price</label><input id="hnNode" type="number" min="0" placeholder="auto"></div>
+        <div class="n" style="width:90px"><label for="hnFee">Relay fee %</label><input id="hnFee" type="number" min="0" step="0.5" value="5"></div>
+        <div class="n" style="width:150px" title="The game shows the exact number when you create the offer"><label for="hnCores">HyperCores (from game)</label><input id="hnCores" type="number" min="1" placeholder="estimate"></div>
+        <div class="n" style="width:170px" title="Offer value covered by each HyperCore. Leave blank to estimate from the HyperCore price."><label for="hnStep">Value per core (million)</label><input id="hnStep" type="number" min="0" step="0.1" placeholder="estimate"></div>
+      </div>
+      <div id="hnOut"><p class="dim">Pick an item, or type what it is worth.</p></div>
+      <p class="dim" style="font-size:12px;margin:10px 0 0">HyperCores needed are an estimate (about 1 per 20× the HyperCore price of offer value). The offer screen in game shows the exact number, so type it in above for exact figures. The 5% relay fee is only taken if every node sells.</p>
+    </section>
+
+    <section class="card" data-tool="hypernet" id="hbCard">
+      <h2 style="font-size:18px;margin-bottom:4px">Buying nodes</h2>
+      <p class="dim" style="margin:0 0 10px;font-size:13px">Your chance to win an offer and whether the node price is fair. Uses the item value above unless you type one.</p>
+      <div class="opts">
+        <div class="n" style="width:110px"><label for="hbNodes">Total nodes</label><input id="hbNodes" type="number" min="1" placeholder="e.g. 16"></div>
+        <div class="n" style="width:150px"><label for="hbPrice">Node price (ISK)</label><input id="hbPrice" type="number" min="0" placeholder="e.g. 45000000"></div>
+        <div class="n" style="width:110px"><label for="hbMine">Nodes you buy</label><input id="hbMine" type="number" min="1" value="1"></div>
+        <div class="n" style="width:150px"><label for="hbValue">Item value (million)</label><input id="hbValue" type="number" min="0" placeholder="from above"></div>
+        <button class="ghost" id="hbUse" style="align-self:flex-end">Use the offer above</button>
+      </div>
+      <div id="hbOut"></div>
     </section>
   </main>
 
@@ -775,6 +809,7 @@
 <script src="src/tools/research.js"></script>
 <script src="src/tools/appraisal.js"></script>
 <script src="src/tools/moon.js"></script>
+<script src="src/tools/hypernet.js"></script>
 <script src="src/pages/income.js"></script>
 <script src="src/core/backup.js"></script>
 <script src="src/pages/settings.js"></script>

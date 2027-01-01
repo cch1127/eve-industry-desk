@@ -1,5 +1,12 @@
 # Patch notes
 
+## 1.5.0
+
+- New HyperNet tab in Tools
+- Plan an offer: node price, HyperCores needed, payout and profit vs selling at Jita
+- Compare different markups side by side
+- Check your chance to win and whether a node price is fair when buying nodes
+
 ## 1.4.1
 
 - Code split into separate files (no changes to how the app works)

@@ -46,6 +46,7 @@ function bindExtras(){
   for(const id of ['mvHub'])$(id).innerHTML=HUBS.map(h=>'<option value="'+h.k+'">'+esc(h.n)+'</option>').join('');
   $('apGo').onclick=apRun;$('apCopy').onclick=async()=>{if(!AP){status('Appraise something first');return}const t='Appraisal: '+fmt(AP.m3)+' m³ · Jita sell '+fmt(AP.T.jita.sell)+' · Jita buy '+fmt(AP.T.jita.buy)+' ISK\n'+AP.rows.map(r=>(S.names[r.id]||r.id)+'\t'+r.q+'\t'+fmt((r.p.jita?.sell||0)*r.q)).join('\n');try{await D.copy(t);status('Appraisal copied')}catch{status('Copy was blocked')}};
   $('mvGo').onclick=mvRun;
+  bindHypernet();
   // profit
   $('pfBy').onchange=renderProfit;$('pfOwner').onchange=renderProfit;
   for(const id of ['iePeriod','ieWho','ieCat','ieDir'])$(id).onchange=()=>{IE_SHOW=200;renderIncome()};
@@ -73,4 +74,5 @@ function showTool(k){
   for(const b of $('toolTabs').children)b.setAttribute('aria-selected',b.dataset.tool===k);
   for(const sec of document.querySelectorAll('#toolsView section[data-tool]'))sec.hidden=sec.dataset.tool!==k;
   if(k==='research')rcRun();
+  if(k==='hypernet')hnRun();
 }

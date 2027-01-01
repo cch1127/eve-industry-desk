@@ -60,7 +60,7 @@ Needs Node.js LTS. `npm install`, then `npm start` to run, or `npm run build:ins
 | `src/pilots/` | EVE login, syncing pilots and corporations |
 | `src/alerts/` | Notifications, Discord/ntfy/Pushover, daily summary, sounds |
 | `src/pages/` | One file per page (Home, Timeline, Orders, Mail...) |
-| `src/tools/` | The Tools page tabs |
+| `src/tools/` | The Tools page tabs (price list, reprocessing, HyperNet...) |
 | `src/ui/` | Search boxes, quick search, icons |
 | `main.js` | Window, networking, EVE login window, static data download, notifications, tray |
 | `preload.js` | Safe bridge between the window and disk/network |
